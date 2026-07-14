@@ -1,0 +1,1933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Node.js &amp; TypeScript Pro Playbook</title>
+<meta name="description" content="From the event loop to a typed production API — Node.js runtime, async, streams, the TypeScript type system, and shipping. Each topic with What/Why/How, an ASCII diagram, two analogies, plain-English, real code, and the gotcha that bites.">
+<style>
+:root{
+  --bg:#0b0e14; --panel:#11151f; --card:#121826; --card2:#0f1420;
+  --border:#242c3d; --border2:#2e3850;
+  --text:#dce3f0; --muted:#8f99ad; --dim:#6b7488;
+  --node:#4ade80; --ts:#3b82f6; --prod:#fbbf24;
+  --green:#4ade80; --red:#f87171; --amber:#fbbf24; --blue:#60a5fa;
+  --k:#ff7b9c; --s:#9ece6a; --key:#7aa2f7; --n:#ff9e64; --com:#565f89; --v:#e0af68; --cmd:#5eead4; --prompt:#565f89; --fn:#c4b5fd;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:
+    radial-gradient(1100px 520px at 18% -10%, #0c2317 0%, transparent 55%),
+    radial-gradient(900px 460px at 85% -8%, #0c1b34 0%, transparent 55%),
+    var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.6; font-size:16px;
+}
+.wrap{max-width:980px; margin:0 auto; padding:0 20px 80px}
+
+.hero{padding:56px 0 8px; text-align:center}
+.badge{
+  display:inline-block; font-size:.72rem; letter-spacing:.18em; text-transform:uppercase;
+  color:var(--node); border:1px solid #1a3a26; background:#0a1a11;
+  padding:6px 14px; border-radius:999px; font-weight:600;
+}
+h1{
+  font-size:2.5rem; margin:18px 0 10px; letter-spacing:-.02em;
+  background:linear-gradient(100deg,#4ade80,#3b82f6 60%,#fbbf24);
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+}
+.sub{color:var(--muted); max-width:680px; margin:0 auto; font-size:1.02rem}
+.spec{display:inline-block; margin-top:12px; font-size:.76rem; color:var(--dim); border:1px solid var(--border); background:var(--panel); padding:4px 12px; border-radius:999px}
+.legend{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top:16px; font-size:.78rem; color:var(--muted)}
+.legend span{display:inline-flex; align-items:center; gap:6px}
+.legend i{width:10px; height:10px; border-radius:3px; display:inline-block}
+
+.toolbar{position:sticky; top:0; z-index:50; display:flex; justify-content:center; gap:8px; padding:10px 0; margin-top:18px; background:linear-gradient(var(--bg) 80%,transparent)}
+.toolbar button{background:var(--panel); color:var(--muted); border:1px solid var(--border); border-radius:8px; padding:6px 13px; font-size:.85rem; cursor:pointer; font-weight:600}
+.toolbar button:hover{color:var(--text); border-color:var(--border2)}
+
+.toc{display:flex; flex-wrap:wrap; gap:7px; justify-content:center; margin:22px 0 10px}
+.toc a{display:inline-flex; align-items:center; gap:7px; text-decoration:none; background:var(--panel); border:1px solid var(--border); color:var(--muted); font-size:.78rem; padding:5px 11px; border-radius:999px; transition:.15s}
+.toc a b{color:var(--node); font-size:.72rem}
+.toc a.ts-chip b{color:var(--ts)}
+.toc a.prod-chip b{color:var(--prod)}
+.toc a:hover{color:var(--text); border-color:var(--border2); background:#161b28}
+
+.part{margin:64px 0 8px; text-align:center; font-size:.8rem; letter-spacing:.28em; text-transform:uppercase; color:var(--dim); font-weight:700}
+.part span{color:var(--node)}
+.part.ts span{color:var(--ts)}
+.part.prod span{color:var(--prod)}
+
+details.card{background:var(--card); border:1px solid var(--border); border-radius:14px; margin:14px 0; overflow:hidden}
+details.card[open]{border-color:var(--border2)}
+summary{list-style:none; cursor:pointer; padding:16px 20px; display:flex; align-items:baseline; gap:14px; user-select:none}
+summary::-webkit-details-marker{display:none}
+summary:hover{background:var(--card2)}
+.num{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:800; color:var(--node); font-size:1.05rem; min-width:30px}
+.ts-card .num{color:var(--ts)}
+.prod-card .num{color:var(--prod)}
+.ttl{font-weight:700; font-size:1.06rem; flex:1}
+.star{font-size:.66rem; font-weight:700; letter-spacing:.06em; white-space:nowrap; color:var(--amber); border:1px solid #4d3d1a; background:#211a0b; padding:2px 9px; border-radius:999px}
+.chev{color:var(--dim); transition:.2s; font-size:.8rem}
+details[open] .chev{transform:rotate(90deg)}
+.body{padding:4px 22px 22px; border-top:1px solid var(--border)}
+.scenario{color:var(--muted); margin:14px 0 4px}
+.scenario b{color:var(--text)}
+
+.wwh{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin:16px 0}
+@media(max-width:640px){.wwh{grid-template-columns:1fr}}
+.wwh > div{background:var(--card2); border:1px solid var(--border); border-radius:10px; padding:11px 14px}
+.wwh h5{font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; margin-bottom:5px; font-weight:800}
+.wwh .what h5{color:var(--blue)} .wwh .why h5{color:var(--amber)} .wwh .how h5{color:var(--green)}
+.wwh p{font-size:.9rem; color:#c2ccdb}
+.wwh code{font-family:ui-monospace,Menlo,monospace; font-size:.85em; color:#c4b5fd}
+
+.ascii{margin:16px 0; border:1px solid #14332a; border-radius:10px; overflow:hidden; background:#08130f}
+.ascii .lbl{font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; font-weight:700; color:var(--node); background:#0a1a11; padding:6px 14px; border-bottom:1px solid #14332a}
+.ascii pre{background:transparent; padding:16px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.82rem; line-height:1.5; color:#bce4cf; white-space:pre}
+
+.analogy{display:flex; gap:12px; margin:12px 0; padding:13px 16px; background:#0e1a13; border:1px solid #1e3a2a; border-left:3px solid #4ade80; border-radius:0 10px 10px 0; color:#c0e4cf; font-size:.95rem}
+.analogy.two{background:#0c1526; border-color:#1c2f4d; border-left-color:#3b82f6; color:#bcd0ec}
+.analogy .ic{font-size:1.1rem}
+.analogy b{color:#bbf7d0}
+.analogy.two b{color:#bfdbfe}
+
+.code{margin:14px 0; border:1px solid var(--border); border-radius:10px; overflow:hidden}
+.code-label{font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; font-weight:700; color:var(--dim); background:var(--card2); padding:6px 14px; border-bottom:1px solid var(--border)}
+pre{background:#0c1018; padding:14px 16px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.85rem; line-height:1.55; color:#c8d3e8}
+.out pre{color:#9ac795}
+.k{color:var(--k)} .s{color:var(--s)} .key{color:var(--key)} .n{color:var(--n)}
+.com{color:var(--com); font-style:italic} .v{color:var(--v)} .cmd{color:var(--cmd); font-weight:600} .prompt{color:var(--prompt)} .fn{color:var(--fn)} .ty{color:#5eead4}
+
+.simple{display:flex; gap:12px; margin:16px 0; padding:14px 16px; background:#0e1a17; border:1px solid #1f3d33; border-left:3px solid #34d399; border-radius:0 10px 10px 0; color:#bfe8d6; font-size:.96rem}
+.simple .ic{font-size:1.15rem}
+.simple b{color:#6ee7b7}
+.simple .tag{display:block; font-size:.66rem; letter-spacing:.1em; text-transform:uppercase; color:#34d399; font-weight:800; margin-bottom:3px}
+
+table{border-collapse:collapse; width:100%; margin:14px 0; font-size:.87rem}
+th,td{border:1px solid var(--border); padding:7px 12px; text-align:left}
+th{background:var(--card2); color:var(--muted); font-size:.78rem; text-transform:uppercase; letter-spacing:.08em}
+td{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.84rem}
+
+.dodont{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:16px 0}
+@media(max-width:720px){.dodont{grid-template-columns:1fr}}
+.do,.dont{border-radius:10px; padding:13px 16px; font-size:.92rem}
+.do{background:#0d1a12; border:1px solid #1e3a28}
+.dont{background:#1d1012; border:1px solid #43222a}
+.do h4{color:var(--green); font-size:.82rem; margin-bottom:8px; letter-spacing:.04em}
+.dont h4{color:var(--red); font-size:.82rem; margin-bottom:8px; letter-spacing:.04em}
+.do ul,.dont ul{margin-left:18px}
+.do li,.dont li{margin:5px 0; color:#b8c2d4}
+.do li::marker{color:var(--green)} .dont li::marker{color:var(--red)}
+.do code,.dont code,.gotcha code,.scenario code,.analogy code,.simple code{font-family:ui-monospace,Menlo,monospace; font-size:.85em; background:#0c1018; border:1px solid var(--border); padding:1px 6px; border-radius:5px; color:#c4b5fd}
+
+.gotcha{margin:14px 0; padding:13px 16px; border-radius:0 10px 10px 0; font-size:.94rem; background:#1e1610; border:1px solid #43301a; border-left:3px solid var(--amber); color:#dcc6a4}
+.gotcha b{color:#fcd34d}
+
+.quiz{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:26px; margin:20px 0}
+.quiz .qhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:6px}
+.quiz .qintro{color:var(--muted);font-size:.95rem;max-width:640px}
+.quiz .qmeta{font-size:.85rem;color:var(--dim);white-space:nowrap}
+.quiz .qmeta b{color:var(--node)}
+.progress{height:7px;background:var(--card2);border:1px solid var(--border);border-radius:999px;overflow:hidden;margin:14px 0 4px}
+.progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4ade80,#3b82f6);transition:width .4s}
+.q{margin:20px 0;padding-bottom:18px;border-bottom:1px solid var(--border)}
+.q p.qt{font-weight:700;margin-bottom:10px}
+.q p.qt .tag{font-size:.68rem;font-weight:700;color:var(--node);border:1px solid var(--border);background:var(--card2);border-radius:999px;padding:1px 8px;margin-right:8px;letter-spacing:.04em}
+.q label{display:block;padding:7px 12px;margin:5px 0;border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:.93rem;color:var(--muted)}
+.q label:hover{border-color:var(--border2);color:var(--text)}
+.q label.right{border-color:var(--green);color:var(--green);background:#0d1a12}
+.q label.wrong{border-color:var(--red);color:var(--red);background:#1d1012}
+.q.revealed label{cursor:default}
+.q .why{display:none;margin-top:8px;font-size:.88rem;color:var(--amber)}
+.q.revealed .why{display:block}
+.quiz .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.quiz button.check{background:var(--node);color:#04140b;border:0;padding:10px 22px;border-radius:10px;font-weight:700;font-size:.92rem;cursor:pointer}
+.quiz button.next{background:#1c2333;color:var(--text);border:1px solid var(--border2);padding:10px 22px;border-radius:10px;font-weight:700;font-size:.92rem;cursor:pointer}
+.quiz button.reset{background:transparent;color:var(--dim);border:1px solid var(--border);font-weight:600;font-size:.82rem;padding:7px 14px;border-radius:10px;cursor:pointer}
+.quiz button:hover{filter:brightness(1.08)}
+.quiz .roundscore{font-weight:700;color:var(--node);font-size:1rem;margin-left:6px}
+.quiz .done{display:none;text-align:center;padding:14px}
+.quiz .done h3{font-size:1.4rem;margin-bottom:8px;color:var(--node)}
+.quiz .done p{color:var(--muted)}
+
+footer{margin-top:60px; text-align:center; color:var(--dim); font-size:.85rem; line-height:1.7}
+footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <span class="badge">Runtime + Language · Node.js &amp; TypeScript · Field Guide</span>
+  <h1>Node.js &amp; TypeScript Pro Playbook</h1>
+  <p class="sub">From the <b>event loop</b> to a <b>typed production API</b> — how Node really runs your code, and how TypeScript stops the bugs before they ship. Explained for students <i>and</i> pros.</p>
+  <div class="spec">The JavaScript/TypeScript backend layer of the Field Library</div>
+  <div class="legend">
+    <span><i style="background:var(--blue)"></i> What it is</span>
+    <span><i style="background:var(--amber)"></i> Why it matters</span>
+    <span><i style="background:var(--green)"></i> How it works</span>
+    <span><i style="background:#34d399"></i> In plain words</span>
+    <span><i style="background:var(--node)"></i> ASCII diagram</span>
+  </div>
+</header>
+
+<div class="toolbar">
+  <button onclick="fz(-1)">A−</button>
+  <button onclick="fz(0)">A</button>
+  <button onclick="fz(1)">A+</button>
+  <button onclick="toggleAll(true)">Expand all</button>
+  <button onclick="toggleAll(false)">Collapse all</button>
+</div>
+
+<nav class="toc">
+  <a href="#t1"><b>01</b>What Node.js is</a>
+  <a href="#t2"><b>02</b>The event loop</a>
+  <a href="#t3"><b>03</b>Callbacks → async/await</a>
+  <a href="#t4"><b>04</b>Modules (CJS vs ESM)</a>
+  <a href="#t5"><b>05</b>npm &amp; package.json</a>
+  <a href="#t6"><b>06</b>Streams &amp; buffers</a>
+  <a href="#t7"><b>07</b>EventEmitter</a>
+  <a href="#t8"><b>08</b>Error handling</a>
+  <a href="#t9"><b>09</b>process, env &amp; config</a>
+  <a href="#t10"><b>10</b>Workers &amp; CPU work</a>
+  <a href="#t11"><b>11</b>HTTP servers</a>
+  <a class="ts-chip" href="#t12"><b>12</b>Why TypeScript</a>
+  <a class="ts-chip" href="#t13"><b>13</b>Structural typing &amp; inference</a>
+  <a class="ts-chip" href="#t14"><b>14</b>interface vs type</a>
+  <a class="ts-chip" href="#t15"><b>15</b>Unions &amp; narrowing</a>
+  <a class="ts-chip" href="#t16"><b>16</b>Generics</a>
+  <a class="ts-chip" href="#t17"><b>17</b>Utility types</a>
+  <a class="ts-chip" href="#t18"><b>18</b>any / unknown / never</a>
+  <a class="ts-chip" href="#t19"><b>19</b>Type guards</a>
+  <a class="ts-chip" href="#t20"><b>20</b>tsconfig &amp; strict</a>
+  <a class="ts-chip" href="#t21"><b>21</b>Typing the boundary (zod)</a>
+  <a class="ts-chip" href="#t22"><b>22</b>Declaration files</a>
+  <a class="prod-chip" href="#t23"><b>23</b>Project setup &amp; tooling</a>
+  <a class="prod-chip" href="#t24"><b>24</b>Typed Express/Fastify</a>
+  <a class="prod-chip" href="#t25"><b>25</b>Testing</a>
+  <a class="prod-chip" href="#t26"><b>26</b>Concurrency at scale</a>
+  <a class="prod-chip" href="#t27"><b>27</b>Logging &amp; prod errors</a>
+  <a class="prod-chip" href="#t28"><b>28</b>Performance &amp; profiling</a>
+  <a class="prod-chip" href="#t29"><b>29</b>Security</a>
+  <a class="prod-chip" href="#t30"><b>30</b>Capstone: typed API</a>
+  <a href="#quiz"><b>🎯</b>Quiz — 5 per round</a>
+</nav>
+
+<main>
+
+<div class="part">Part I · <span>Node.js Runtime &amp; Core</span></div>
+
+<details class="card" id="t1">
+<summary><span class="num">01</span><span class="ttl">What Node.js actually is — V8 + libuv</span><span class="star">★ start here</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> people say "Node is single-threaded" and also "Node handles thousands of connections at once." Both are true, and understanding <i>why</i> is the key to everything else — it's a single JS thread on top of a C++ engine and an async I/O library.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p>Node.js runs JavaScript <b>outside the browser</b> using Google's <b>V8</b> engine, plus <b>libuv</b> for async I/O — one JS thread, a pool of background workers for I/O.</p></div>
+  <div class="why"><h5>Why</h5><p>It makes JS a real server platform, and its non-blocking model handles huge concurrency with <b>one thread</b> — perfect for I/O-heavy work (APIs, proxies).</p></div>
+  <div class="how"><h5>How</h5><p>Your JS runs on one thread; when it hits I/O (file, network, DB), libuv does the waiting in the background and calls you back when it's ready.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">One JS thread on top of C++ machinery</div><pre>  ┌─────────── your JavaScript (ONE thread) ───────────┐
+  │  runs your code, never blocks on I/O               │
+  └───────────────┬────────────────────────────────────┘
+                  │ async I/O request
+        ┌─────────▼──────────┐   ┌──────────────────────┐
+        │   libuv (event      │   │  V8 engine           │
+        │   loop + thread     │   │  (compiles &amp; runs JS)│
+        │   pool for I/O)     │   └──────────────────────┘
+        └─────────────────────┘   background threads do the waiting
+</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Analogy 1 — a chef who never waits at the oven:</b> a single chef (JS thread) puts a dish in the oven and, instead of standing there, starts the next order. A timer (libuv) pings when the oven's done. One chef stays busy serving many tables — that's non-blocking I/O.</div></div>
+<div class="analogy two"><span class="ic">☕</span><div><b>Analogy 2 — a barista taking many orders:</b> the barista takes your order, starts the machine, and immediately takes the next order rather than watching the espresso pour. The machines (background threads) do the slow work; the barista (one thread) just coordinates. That's how one thread serves thousands.</div></div>
+
+<div class="code"><div class="code-label">One thread, non-blocking I/O</div><pre class="js">import { readFile } from "node:fs/promises";
+
+console.log("1: start");
+readFile("big.txt", "utf8").then(() =&gt; console.log("3: file done"));
+console.log("2: end");           // runs BEFORE the file finishes
+// output: 1: start, 2: end, 3: file done
+// the JS thread never blocked — libuv read the file in the background</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Node.js lets you run JavaScript on a server, not just in a web page. It uses <b>one main worker</b> for your code, but whenever that worker needs something slow (reading a file, calling a database), it hands the waiting to <b>helpers in the background</b> and keeps working on other things. That's why one Node process can juggle thousands of users at once without getting stuck.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Lean into Node for I/O-heavy work — APIs, gateways, real-time servers</li>
+<li>Keep the single JS thread free; let libuv handle the waiting</li>
+<li>Reach for <code>node:</code>-prefixed built-in modules explicitly</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Run heavy CPU work on the main thread — it blocks everything (topic 10)</li>
+<li>Assume "single-threaded" means "one thing at a time" — I/O is concurrent</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> "single-threaded" fools people into two opposite mistakes. First: assuming Node can't do concurrency — it does, for I/O, via libuv's thread pool. Second, more dangerous: assuming it can freely do <i>CPU</i> work — a single <code>for</code> loop crunching numbers <i>blocks the one JS thread</i>, and every other request freezes until it finishes. Node is built for waiting on I/O, not for heavy computation (topics 2, 10).</div>
+</div>
+</details>
+
+<details class="card" id="t2">
+<summary><span class="num">02</span><span class="ttl">The event loop — how Node schedules everything</span><span class="star">★ core idea</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> you <code>console.log</code> before and after a <code>setTimeout(fn, 0)</code> and a <code>Promise.then</code>, and the order surprises you. The event loop decides <i>when</i> your callbacks run — and its phases and queues explain every "why did this run in that order?"</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p>The <b>event loop</b> is the loop that runs your callbacks. It processes phases (timers, I/O, etc.), and between steps drains <b>microtasks</b> (promises) before macrotasks (timers, I/O).</p></div>
+  <div class="why"><h5>Why</h5><p>It's <i>why</i> Node is non-blocking, and understanding queue priority explains ordering bugs, starvation, and why a promise loop can freeze timers.</p></div>
+  <div class="how"><h5>How</h5><p>Sync code runs first. Then microtasks (<code>Promise.then</code>, <code>queueMicrotask</code>) drain fully. Then one macrotask (timer/I/O callback), then microtasks again, forever.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Microtasks drain before the next macrotask</div><pre>  [ run all synchronous code ]
+        │
+        ▼
+  ┌──────────────── loop ────────────────┐
+  │ drain ALL microtasks (promises)       │  ← higher priority
+  │   then take ONE macrotask:            │
+  │   timers → pending → poll(I/O) → check │  ← setTimeout, I/O, setImmediate
+  └───────────────────────────────────────┘
+  order: sync → promises → timers/I/O → promises → ...
+</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Analogy 1 — a receptionist with an urgent tray and a normal tray:</b> the receptionist finishes everything in the "urgent" tray (microtasks/promises) before touching one item from the "normal" tray (timers/I/O). New urgent items jump ahead. That priority is why promises resolve before a <code>setTimeout(…, 0)</code>.</div></div>
+<div class="analogy two"><span class="ic">🎡</span><div><b>Analogy 2 — a ride that empties its express line first:</b> each time the ride loops, staff clear the entire express queue (microtasks), then let on one person from the regular line (a macrotask). If the express line never empties, the regular line waits — that's microtask starvation.</div></div>
+
+<div class="code"><div class="code-label">Guess the output — then run it</div><pre class="js">console.log("A: sync");
+setTimeout(() =&gt; console.log("D: timer (macrotask)"), 0);
+Promise.resolve().then(() =&gt; console.log("C: promise (microtask)"));
+console.log("B: sync");
+// output: A, B, C, D
+// sync first (A,B) → microtasks drain (C) → then a macrotask (D)</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Node has a <b>to-do loop</b> that decides what runs next. First it does all your regular code. Then it does <b>promise</b> follow-ups (high priority). Then it does <b>one</b> timer or file callback. Then back to promises, and so on. That priority order is why a <code>.then()</code> often runs before a <code>setTimeout(…, 0)</code>, even though the timer "looks" like it should go first.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Understand microtasks (promises) outrank macrotasks (timers, I/O)</li>
+<li>Break big work into chunks so the loop can breathe (topic 10)</li>
+<li>Use <code>setImmediate</code> vs <code>setTimeout(…,0)</code> knowingly — different phases</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Run a tight synchronous loop — you block the loop and every request stalls</li>
+<li>Recurse infinitely with promises — you can starve timers/I/O (microtask starvation)</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> because microtasks (promises) fully drain before the loop moves on, a runaway chain of <code>.then()</code>s can <i>starve</i> timers and I/O — your <code>setTimeout</code> never fires, your server stops accepting connections, and nothing looks crashed. Conversely, one long synchronous function blocks the entire loop and freezes all concurrent requests. "Event loop lag" (topic 28) is the metric that catches both before users do.</div>
+</div>
+</details>
+
+<details class="card" id="t3">
+<summary><span class="num">03</span><span class="ttl">Async: callbacks → promises → async/await</span><span class="star">★ core idea</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> you inherit code nested five callbacks deep ("callback hell"), impossible to read or error-handle. Promises and <code>async/await</code> flatten it into code that <i>reads</i> synchronous but runs async. Knowing all three is the difference between fighting Node and flowing with it.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p>Three generations of async: <b>callbacks</b> (pass a function to call later), <b>promises</b> (an object for a future value), <b>async/await</b> (write async code that reads top-to-bottom).</p></div>
+  <div class="why"><h5>Why</h5><p>Almost everything in Node is async. <code>async/await</code> makes it readable and lets you use normal <code>try/catch</code> for errors instead of nested callbacks.</p></div>
+  <div class="how"><h5>How</h5><p><code>await</code> pauses the function (not the thread) until a promise settles, then resumes — sugar over <code>.then()</code>, scheduled as a microtask (topic 2).</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Three eras of the same operation</div><pre>  CALLBACK:  read(f, (err, data) =&gt; { if (err)... else use(data) })
+                nest 3 of these → the "pyramid of doom"
+
+  PROMISE:   read(f).then(use).catch(handle)     // chainable, flat
+
+  ASYNC/AWAIT:
+    try { const data = await read(f); use(data) }   // reads like sync
+    catch (err) { handle(err) }                     // normal try/catch
+</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Analogy 1 — a coat-check ticket:</b> a promise is the ticket you get when you drop off your coat — a stand-in for a coat you'll get <i>later</i>. You don't wait at the counter; you hold the ticket and redeem it when ready (<code>await</code>). Callbacks are instead handing the clerk your phone number to call you back.</div></div>
+<div class="analogy two"><span class="ic">🍽️</span><div><b>Analogy 2 — ordering at a restaurant:</b> callbacks are giving the waiter a list of "then do this, then that" instructions to follow blindly. <code>async/await</code> is you simply saying "bring the soup, <i>then</i> I'll order the main" — a natural, readable sequence, even though the kitchen works asynchronously.</div></div>
+
+<div class="code"><div class="code-label">Flatten the pyramid</div><pre class="js">// callback hell → flat async/await
+async function loadUser(id) {
+  try {
+    const user = await db.getUser(id);
+    const orders = await db.getOrders(user.id);   // sequential
+    const [prefs, cart] = await Promise.all([      // parallel!
+      db.getPrefs(user.id), db.getCart(user.id),
+    ]);
+    return { user, orders, prefs, cart };
+  } catch (err) {
+    log.error({ err, id }, "loadUser failed");     // one place to catch
+    throw err;
+  }
+}</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Because Node does slow things in the background, you need a way to say "when it's done, do this." The old way (callbacks) nests deeper and deeper until it's unreadable. The modern way, <b>async/await</b>, lets you write it like normal step-by-step code — "get the user, <i>then</i> get their orders" — even though it's still running in the background. And you catch errors the normal way with <code>try/catch</code>.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Prefer <code>async/await</code> for readability and normal <code>try/catch</code></li>
+<li>Use <code>Promise.all</code> for independent work — don't <code>await</code> in series needlessly</li>
+<li>Use <code>Promise.allSettled</code> when you need every result, success or fail</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Forget to <code>await</code> (or return) a promise — errors vanish, order breaks</li>
+<li><code>await</code> inside a loop when the iterations are independent (slow &amp; serial)</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> a <i>floating promise</i> — one you never <code>await</code> or <code>.catch()</code> — swallows its error into an "unhandled rejection" that can crash the process (and in older Node, silently vanish). The classic version is <code>await</code>-ing in a loop when you meant to parallelize: it's not wrong, just needlessly serial and slow. Lint for floating promises and reach for <code>Promise.all</code> when iterations don't depend on each other (topics 8, 26).</div>
+</div>
+</details>
+
+<details class="card" id="t4">
+<summary><span class="num">04</span><span class="ttl">Modules — CommonJS vs ES Modules</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> you copy an <code>import</code> statement into a file and Node throws <code>Cannot use import statement outside a module</code>. Node has two module systems — the old <b>CommonJS</b> (<code>require</code>) and the standard <b>ES Modules</b> (<code>import</code>) — and mixing them is a common source of pain.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p><b>CommonJS (CJS)</b>: <code>require()</code> / <code>module.exports</code>, synchronous, Node's original. <b>ES Modules (ESM)</b>: <code>import</code>/<code>export</code>, the JS standard, static and async-friendly.</p></div>
+  <div class="why"><h5>Why</h5><p>ESM is the future (tree-shaking, standard, browser-aligned), but a huge CJS ecosystem remains. Knowing which a file is — and how they interop — prevents baffling errors.</p></div>
+  <div class="how"><h5>How</h5><p>A file is ESM if the package's <code>"type": "module"</code> or the file ends <code>.mjs</code>; else CJS. ESM can import CJS; CJS can only <code>import()</code> ESM dynamically.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Two module worlds</div><pre>  COMMONJS (.cjs / default)        ES MODULES (.mjs / "type":"module")
+  ─────────────────────────        ────────────────────────────────
+  const x = require("./a")         import x from "./a.js"
+  module.exports = { foo }         export { foo }
+  synchronous, dynamic             static, hoisted, async-friendly
+  __dirname available              import.meta.url instead
+  interop: ESM ──can import──► CJS   |   CJS ──import() only──► ESM
+</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Analogy 1 — two languages in one office:</b> CJS and ESM are like colleagues speaking different languages. ESM speakers can understand CJS fine, but a CJS speaker needs a special interpreter (dynamic <code>import()</code>) to talk to ESM. Mixing them without knowing who speaks what causes confusion.</div></div>
+<div class="analogy two"><span class="ic">🔌</span><div><b>Analogy 2 — two plug standards:</b> CJS is the old socket, ESM the new one. New devices (ESM) ship with an adapter to use old sockets, but old devices (CJS) can't just plug into the new socket without extra effort. The <code>"type"</code> field is the label on the wall telling you which socket a room has.</div></div>
+
+<div class="code"><div class="code-label">Same module, both systems</div><pre class="js">// package.json: { "type": "module" }  → files are ESM by default
+
+// ESM (modern, preferred for new projects)
+import { readFile } from "node:fs/promises";
+export function parse(x) { /* ... */ }
+
+// CommonJS (still everywhere in the ecosystem)
+const { readFile } = require("node:fs/promises");
+module.exports = { parse };
+// tip: to load ESM from CJS, use  await import("./esm-only.js")</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Node has two ways to split code into files. The <b>old</b> way uses <code>require()</code>; the <b>new</b> standard way uses <code>import</code>. A little setting (<code>"type": "module"</code>) tells Node which one a file speaks. If you mix them up, you get confusing errors. New projects should use the modern <code>import</code> style; just know the old style is still everywhere.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Choose ESM for new projects; set <code>"type": "module"</code> and use <code>.js</code> import extensions</li>
+<li>Know how to tell which system a file uses before debugging import errors</li>
+<li>Use dynamic <code>import()</code> to pull ESM-only packages into CJS code</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Mix <code>require</code> and <code>import</code> in the same file — pick one per file</li>
+<li>Assume <code>__dirname</code> exists in ESM — use <code>import.meta.url</code></li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> the ESM/CJS boundary is asymmetric and bites hardest with third-party packages — many are CJS-only or ESM-only, and a "dual" package can even load <i>twice</i> (once as CJS, once as ESM), giving you two separate copies of its state (the "dual package hazard"). When an import mysteriously fails or a singleton isn't singular, suspect the module system. Standardize on ESM and check a dependency's <code>exports</code> map before adopting it (topic 5).</div>
+</div>
+</details>
+
+<details class="card" id="t5">
+<summary><span class="num">05</span><span class="ttl">npm &amp; package.json — deps, scripts, lockfiles</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> "works on my machine" but breaks in CI — different dependency versions. <code>package.json</code> declares what you want; the <b>lockfile</b> pins exactly what you got. Understanding versions, dep types, and the lockfile is what makes builds reproducible.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p><code>package.json</code> lists dependencies, scripts, and metadata. <b>Semver ranges</b> (<code>^1.2.3</code>) say "compatible-with"; the <b>lockfile</b> records the exact resolved versions installed.</p></div>
+  <div class="why"><h5>Why</h5><p>Without a committed lockfile, two installs can pull different versions → non-reproducible builds and "works on my machine" bugs.</p></div>
+  <div class="how"><h5>How</h5><p><code>npm install</code> resolves ranges and writes <code>package-lock.json</code>. <code>npm ci</code> installs <i>exactly</i> the lockfile — deterministic, for CI.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Ranges vs the lockfile</div><pre>  package.json (INTENT)          package-lock.json (REALITY)
+  "express": "^4.18.0"    ──►    "express": "4.18.2"  (exact + hash)
+     ^ = 4.x.x, &gt;=4.18.0          plus its whole dependency tree, pinned
+
+  npm install → may update within ranges, rewrites lock
+  npm ci      → installs EXACTLY the lock (fails if out of sync) ← CI
+  ~1.2.3 = patch only  ·  ^1.2.3 = minor+patch  ·  1.2.3 = exact
+</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Analogy 1 — a recipe vs the exact grocery receipt:</b> <code>package.json</code> is the recipe ("some sharp cheddar"); the lockfile is the receipt showing the <i>exact</i> brand and batch you bought. Share only the recipe and everyone's dish tastes slightly different. Share the receipt and everyone reproduces it exactly.</div></div>
+<div class="analogy two"><span class="ic">📋</span><div><b>Analogy 2 — a blueprint vs the as-built drawings:</b> the blueprint (package.json) says "a door here, roughly this size"; the as-built (lockfile) records the precise door that was installed. Contractors on another site need the as-built to build the identical house, not just the loose blueprint.</div></div>
+
+<div class="code"><div class="code-label">Deps, scripts, and reproducible installs</div><pre class="json">{
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies":    { "express": "^4.18.0" },
+  "devDependencies": { "typescript": "^5.4.0", "vitest": "^1.5.0" }
+}</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span><code>package.json</code> is your project's shopping list — what libraries you use and handy shortcut commands (<code>npm run dev</code>). But "^1.2.3" means "anything close to 1.2.3," which could differ next week. The <b>lockfile</b> writes down the <i>exact</i> versions you actually installed, so teammates and servers get the identical setup. Always commit the lockfile, and use <code>npm ci</code> on servers for an exact, repeatable install.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Commit the lockfile and use <code>npm ci</code> in CI for deterministic installs</li>
+<li>Put build/test-only tools in <code>devDependencies</code>, runtime libs in <code>dependencies</code></li>
+<li>Understand <code>^</code> vs <code>~</code> vs exact before pinning</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Gitignore the lockfile — you throw away reproducibility</li>
+<li>Run <code>npm install</code> in CI (it can drift the lock) — use <code>npm ci</code></li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> the "works on my machine" ghost almost always traces to a lockfile problem — an uncommitted lock, or <code>npm install</code> in CI silently bumping a transitive dependency to a new patch that broke something. And every dependency you add runs its own (and its dependencies') code with your privileges — <code>npm install</code> is <code>npm install-and-execute-arbitrary-postinstall-scripts</code>. Pin with a committed lock, audit regularly, and treat adding a dep as a security decision (topic 29).</div>
+</div>
+</details>
+
+<details class="card" id="t6">
+<summary><span class="num">06</span><span class="ttl">Streams &amp; buffers — data that doesn't fit in memory</span><span class="star">★ core idea</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> you <code>readFile</code> a 4GB log and your process OOMs — you loaded the whole thing into RAM. <b>Streams</b> process data in chunks as it flows, so you can handle files or network data far bigger than memory, with backpressure built in.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p>A <b>stream</b> moves data in <b>chunks</b> over time (readable, writable, transform, duplex). A <b>Buffer</b> is a fixed chunk of raw bytes. <code>pipe</code> connects streams.</p></div>
+  <div class="why"><h5>Why</h5><p>Streams give constant memory use regardless of data size, and built-in <b>backpressure</b> so a fast source can't overwhelm a slow sink (topic 26).</p></div>
+  <div class="how"><h5>How</h5><p>Read a chunk, process it, write it, repeat — never holding it all. <code>pipeline()</code> wires source → transforms → sink with error handling and backpressure.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Chunks flowing, not one giant blob</div><pre>  readFile (BAD for big data):  [■■■■■■■■ 4GB all in RAM] → OOM
+
+  stream (GOOD): read → transform → write, one chunk at a time
+    source ──▮──► gzip ──▮──► file        memory stays ~constant
+       backpressure: if the file (sink) is slow, the source PAUSES
+       so buffers don't grow unbounded
+</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Analogy 1 — a bucket brigade vs one giant tank:</b> to move a lake, you don't build one lake-sized tank (readFile). You pass buckets down a line (chunks) — steady, bounded, and if the last person slows, the line waits (backpressure). Streams are the bucket brigade for data.</div></div>
+<div class="analogy two"><span class="ic">🎬</span><div><b>Analogy 2 — streaming a movie vs downloading it:</b> you don't wait to download a 4GB film before watching — it streams in chunks and plays as it arrives, using little storage. And if your connection slows, it buffers (backpressure) rather than exploding. Node streams work the same way for any data.</div></div>
+
+<div class="code"><div class="code-label">pipeline: constant memory, backpressure, errors</div><pre class="js">import { pipeline } from "node:stream/promises";
+import { createReadStream, createWriteStream } from "node:fs";
+import { createGzip } from "node:zlib";
+
+await pipeline(
+  createReadStream("huge.log"),   // source — one chunk at a time
+  createGzip(),                   // transform — compress each chunk
+  createWriteStream("huge.log.gz")// sink — backpressure applied automatically
+);
+// 4GB file, ~constant memory — never loaded whole into RAM</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>If you try to load a giant file all at once, you run out of memory. A <b>stream</b> instead moves the data in small <b>chunks</b>, like a bucket brigade — read a bit, handle it, pass it on, repeat. This uses hardly any memory no matter how big the data is. And if the receiving end is slow, the stream automatically <b>pauses</b> the source so nothing piles up. Great for big files, uploads, and network data.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Stream large files/uploads/responses instead of buffering them whole</li>
+<li>Use <code>pipeline()</code> — it wires backpressure <i>and</i> error handling correctly</li>
+<li>Handle <code>error</code> events — an unhandled stream error can crash the process</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li><code>readFile</code>/buffer huge data into memory — that's how you OOM</li>
+<li>Use raw <code>.pipe()</code> without error handling — errors don't propagate (use <code>pipeline</code>)</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> the classic streams bug is ignoring <b>backpressure</b> — if you write to a slow sink faster than it drains (e.g. <code>res.write()</code> in a loop without checking the return value), Node buffers the excess in memory and you OOM anyway, defeating the point of streams. <code>pipeline()</code> handles this for you; hand-rolled <code>.pipe()</code> chains silently drop errors and can leak. Always use <code>pipeline()</code> and respect the <code>write()</code> return value (topic 26).</div>
+</div>
+</details>
+
+<details class="card" id="t7">
+<summary><span class="num">07</span><span class="ttl">EventEmitter — Node's pub/sub in-process</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> you want one part of your app to react when something happens elsewhere, without tightly wiring them together. <b>EventEmitter</b> is Node's built-in observer pattern — emit named events, and any number of listeners react. Streams, HTTP servers, and much of Node are built on it.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p>A base class with <code>.on(name, fn)</code> to subscribe and <code>.emit(name, ...args)</code> to fire. Many listeners can react to one event — in-process pub/sub.</p></div>
+  <div class="why"><h5>Why</h5><p>It decouples "something happened" from "who cares," and it's the foundation of Node's core (streams, sockets, servers all emit events).</p></div>
+  <div class="how"><h5>How</h5><p>Extend <code>EventEmitter</code>, <code>emit</code> events synchronously to registered listeners in order. Handle the special <code>error</code> event or it throws.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">One emit, many listeners</div><pre>   emitter.emit("order", data)
+         │
+         ├─► listener A (charge)      registered via .on("order", …)
+         ├─► listener B (email)
+         └─► listener C (log)
+   synchronous, in-order, same process
+   special: an "error" event with NO listener → THROWS (crashes)
+</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Analogy 1 — a doorbell:</b> pressing the bell (emit) alerts everyone in the house who's listening (listeners) — the cook, the dog, the kid. The presser doesn't know or care who responds. Add or remove listeners freely; the doorbell stays the same.</div></div>
+<div class="analogy two"><span class="ic">📢</span><div><b>Analogy 2 — a town crier:</b> the crier shouts "news!" (emit) and whoever's in the square reacts. It's the in-house version of pub/sub (topic 14 in the distributed playbook) — same idea, but everyone's in the same building (process), and it's instant and synchronous.</div></div>
+
+<div class="code"><div class="code-label">Emit and react, decoupled</div><pre class="js">import { EventEmitter } from "node:events";
+
+class Orders extends EventEmitter {}
+const orders = new Orders();
+
+orders.on("placed", (o) =&gt; charge(o));     // any number of listeners
+orders.on("placed", (o) =&gt; sendEmail(o));
+orders.on("error",  (e) =&gt; log.error(e));  // ALWAYS handle 'error'
+
+orders.emit("placed", { id: 42 });          // fires both listeners, in order
+// beware: too many listeners on one emitter → MaxListenersExceededWarning</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Sometimes you want one part of your program to <b>announce</b> "hey, this happened!" and let other parts react — without them being glued together. That's an <b>EventEmitter</b>: it's like a doorbell. One place rings it (<code>emit</code>), and everyone listening (<code>on</code>) responds. Lots of Node's own machinery (file streams, web servers) works this way under the hood.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Use it to decouple in-process reactions from what triggers them</li>
+<li>Always attach an <code>error</code> listener — an unhandled one crashes the process</li>
+<li>Remove listeners you no longer need (<code>off</code>) to avoid leaks</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Forget the <code>error</code> event — it's special and throws if unhandled</li>
+<li>Add listeners in a loop without removing — you'll leak memory &amp; hit the max warning</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> two traps. First, the <code>error</code> event is special — emit it with no listener attached and Node <i>throws and crashes the process</i>, so every emitter that can error needs an <code>error</code> handler. Second, forgotten listeners are a top cause of Node memory leaks: adding listeners in request handlers without removing them piles up references, and the <code>MaxListenersExceededWarning</code> is Node telling you you've probably got a leak, not that you should just raise the limit (topics 8, 28).</div>
+</div>
+</details>
+
+<details class="card" id="t8">
+<summary><span class="num">08</span><span class="ttl">Error handling — sync, async &amp; uncaught</span><span class="star">★ core idea</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> a rejected promise nobody caught takes down your whole server. In Node, errors come from three places — thrown sync, rejected promises, and emitted <code>error</code> events — and each needs a different net. Miss one and a single bad request crashes the process.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p>Node error sources: <b>synchronous throws</b> (<code>try/catch</code>), <b>promise rejections</b> (<code>.catch</code>/<code>try-await</code>), <b>EventEmitter <code>error</code></b> events, plus process-level <code>uncaughtException</code>/<code>unhandledRejection</code>.</p></div>
+  <div class="why"><h5>Why</h5><p>An uncaught async error crashes the process. Since one process serves many requests, one unhandled rejection takes down <i>everyone</i>.</p></div>
+  <div class="how"><h5>How</h5><p>Catch where you can act; centralize error handling (middleware); treat process-level handlers as last-resort logging + graceful shutdown, not "keep running."</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Three nets for three error sources</div><pre>  throw new Error()      → try { } catch { }
+  await rejectedPromise  → try { await … } catch { }  (or .catch)
+  emitter.emit("error")  → emitter.on("error", …)
+                               │ if none of these catch it ↓
+  process.on("unhandledRejection" / "uncaughtException", …)
+     ← LAST RESORT: log, then shut down gracefully (don't limp on)
+</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Analogy 1 — safety nets under a trapeze:</b> each act (sync, async, events) needs its own net right below it. The floor-level net (<code>uncaughtException</code>) exists only to prevent a fatal splat — but if you're relying on the floor net, the show is already broken. Catch errors close to where they happen.</div></div>
+<div class="analogy two"><span class="ic">🚢</span><div><b>Analogy 2 — bulkheads on a ship:</b> one flooded compartment shouldn't sink the ship. Catching an error per request is a bulkhead — that request fails, the server sails on. An uncaught rejection is a breached hull with no bulkheads: the whole process goes down.</div></div>
+
+<div class="code"><div class="code-label">Centralized + last-resort handling</div><pre class="js">// per-request: catch and turn into a clean response (Express)
+app.get("/user/:id", async (req, res, next) =&gt; {
+  try { res.json(await getUser(req.params.id)); }
+  catch (err) { next(err); }              // → central error middleware
+});
+app.use((err, req, res, next) =&gt; {         // ONE place to log &amp; respond
+  log.error({ err }); res.status(500).json({ error: "internal" });
+});
+// last resort: log &amp; exit — don't pretend the process is healthy
+process.on("unhandledRejection", (err) =&gt; { log.fatal(err); shutdown(); });</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Errors in Node can come from three doors: normal code, background (promise) code, and event-based code — and each door needs its own catcher. If an error slips through all of them, it can <b>crash the whole server</b>, kicking off everyone using it, not just the one person who hit the bug. So you catch errors close to where they happen, funnel them to one handler, and keep a last-resort net that logs and restarts cleanly rather than limping along broken.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Catch async errors with <code>try/await</code> or <code>.catch</code>; funnel to one handler</li>
+<li>Attach <code>error</code> listeners to emitters and streams</li>
+<li>On <code>uncaughtException</code>/<code>unhandledRejection</code>: log, then shut down gracefully</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Swallow errors silently (<code>catch {}</code>) — you'll debug blind</li>
+<li>Keep running after an <code>uncaughtException</code> — process state is now unknown</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> after an <code>uncaughtException</code>, the process is in an <i>undefined</i> state — a handler that logs and then <code>continues serving</code> can corrupt data or leak resources, because you don't know what invariants the crash broke. The correct pattern is log, drain in-flight work, and exit, letting your supervisor (PM2, Kubernetes) restart a fresh process. Treating these handlers as "keep the server alive" is how a small bug becomes silent data corruption (topic 27).</div>
+</div>
+</details>
+
+<details class="card" id="t9">
+<summary><span class="num">09</span><span class="ttl">process, env &amp; configuration</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> you hardcode a database URL, then need different values for dev, staging, and prod — and you accidentally commit a secret. Configuration via <b>environment variables</b> (the 12-factor way) keeps config out of code and secrets out of git.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p>The <code>process</code> object exposes the environment (<code>process.env</code>), arguments, signals, and lifecycle. Config comes from the <b>environment</b>, not hardcoded constants.</p></div>
+  <div class="why"><h5>Why</h5><p>Same build, different environments — no rebuild to change a URL. Secrets stay out of source control. It's the 12-factor app principle.</p></div>
+  <div class="how"><h5>How</h5><p>Read <code>process.env.X</code>, validate it at startup (fail fast if missing), and handle signals (<code>SIGTERM</code>) for graceful shutdown.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Config flows in from the environment</div><pre>   .env (dev, gitignored)     platform secrets (prod)
+        │                            │
+        └──────────► process.env ◄───┘
+                          │ validate at startup (fail fast!)
+                          ▼
+                    typed config object → used everywhere
+   same code + different env = dev / staging / prod (no rebuild)
+   signals: SIGTERM → stop taking traffic, finish in-flight, exit
+</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Analogy 1 — a universal appliance with a voltage switch:</b> the same appliance works in any country by reading the wall voltage, not by rewiring it. Env vars are that switch — one build adapts to any environment by reading its surroundings, instead of baking values into the code.</div></div>
+<div class="analogy two"><span class="ic">🔑</span><div><b>Analogy 2 — a hotel key card vs a key cut into the door:</b> you don't carve the room key into the door (hardcoding secrets in code). You hand a card that's programmed per stay (env vars). Change guests without changing the door — and the "key" never travels in your luggage (git).</div></div>
+
+<div class="code"><div class="code-label">Validate config at startup, fail fast</div><pre class="js">import { z } from "zod";
+
+const Env = z.object({                 // validate the environment
+  DATABASE_URL: z.string().url(),
+  PORT: z.coerce.number().default(3000),
+  NODE_ENV: z.enum(["development", "test", "production"]),
+});
+export const config = Env.parse(process.env);  // throws NOW if misconfigured
+
+// graceful shutdown on SIGTERM (Kubernetes sends this)
+process.on("SIGTERM", async () =&gt; { await server.close(); process.exit(0); });</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Don't write your database password or server address directly into your code — you'd need different values for your laptop vs the real server, and you might accidentally publish a secret. Instead, read those values from the <b>environment</b> (settings that live outside the code). The same program then works everywhere just by being handed different settings, and secrets never end up in your code history. Check the settings when the app starts, and quit loudly if any are missing.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Read config from <code>process.env</code>; validate it at startup and fail fast</li>
+<li>Keep secrets out of git — use <code>.env</code> (gitignored) locally, secret stores in prod</li>
+<li>Handle <code>SIGTERM</code> for graceful shutdown (finish in-flight requests)</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Hardcode URLs, ports, or secrets — you'll rebuild per environment and leak keys</li>
+<li>Read <code>process.env</code> scattered everywhere untyped — centralize &amp; validate once</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> <code>process.env</code> values are <i>always strings</i> — <code>process.env.PORT</code> is <code>"3000"</code>, not <code>3000</code>, and <code>process.env.DEBUG</code> is the string <code>"false"</code> which is <i>truthy</i>. Untyped, scattered env access leads to bugs like <code>if (process.env.FEATURE_OFF)</code> being true when it says "false". Parse and coerce once at startup into a typed config object, and fail loudly if anything's missing rather than crashing mysteriously at 3am when a code path first reads a missing var (topics 21, 27).</div>
+</div>
+</details>
+
+<details class="card" id="t10">
+<summary><span class="num">10</span><span class="ttl">CPU-bound work — worker threads &amp; child processes</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> you add an endpoint that resizes images or hashes passwords in a loop, and suddenly <i>every</i> request is slow — because that CPU work blocks the single event loop. For heavy computation, you offload to <b>worker threads</b> so the main loop stays free.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p><b>Worker threads</b> run JS on separate threads (share memory via <code>SharedArrayBuffer</code>). <b>Child processes</b> run separate programs. Both move CPU work off the main event loop.</p></div>
+  <div class="why"><h5>Why</h5><p>Node's one JS thread is for coordinating I/O, not crunching numbers. A CPU-heavy task blocks all concurrent requests until it finishes.</p></div>
+  <div class="how"><h5>How</h5><p>Send the heavy task to a worker; it computes on its own thread and posts the result back. A worker <b>pool</b> reuses threads to avoid spawn overhead.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Offload the crunch, keep the loop free</div><pre>  BAD: hash on main thread
+    request → [ hash 500ms on JS thread ] → ALL other requests frozen ❌
+
+  GOOD: worker thread pool
+    request → main thread ──task──► [ worker 1 ] crunches
+                          ◄─result─┘ (main loop keeps serving others) ✓
+    pool of N workers ≈ N CPU cores for parallel heavy work
+</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Analogy 1 — a manager who shouldn't do the heavy lifting:</b> if the manager (main thread) personally hauls every crate, they can't coordinate anyone else — the whole team stalls. Delegating heavy crates to warehouse staff (workers) keeps the manager free to direct traffic. CPU work is the heavy crate.</div></div>
+<div class="analogy two"><span class="ic">🍳</span><div><b>Analogy 2 — a line cook vs a prep station:</b> the line cook (event loop) plates fast orders. When a dish needs 20 minutes of chopping (CPU work), it goes to a prep cook (worker) so the line keeps moving. Making the line cook chop for 20 minutes freezes every other order.</div></div>
+
+<div class="code"><div class="code-label">Offload CPU work to a worker</div><pre class="js">// main.js — don't block the loop with heavy work
+import { Worker } from "node:worker_threads";
+
+function hashInWorker(password) {
+  return new Promise((resolve, reject) =&gt; {
+    const w = new Worker("./hash-worker.js", { workerData: password });
+    w.on("message", resolve);          // result comes back off-thread
+    w.on("error", reject);
+  });
+}
+// hash-worker.js runs bcrypt on ITS thread → main loop stays responsive
+// for real apps, use a POOL (e.g. piscina) to reuse workers</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Node has <b>one</b> main worker for your code. If you give it a big number-crunching job (resizing images, hashing passwords in a loop), it's stuck on that and <i>everyone else waits</i>. The fix: hand heavy jobs to <b>extra workers</b> running on other CPU cores, so the main worker stays free to keep answering requests. Node is great at waiting for slow things (databases), but bad at doing heavy math on its main thread.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Move CPU-heavy tasks (crypto, image/video, big parsing) to worker threads</li>
+<li>Use a worker <b>pool</b> (piscina) to reuse threads and cap concurrency</li>
+<li>Consider offloading to a separate service/queue for very heavy jobs</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Run heavy synchronous computation on the main thread — it freezes all requests</li>
+<li>Spawn a new worker per request without a pool — spawn cost adds up</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> reaching for worker threads is a smell you should question first — most Node performance problems are <i>accidental</i> blocking (a sync crypto call, <code>JSON.parse</code> on a huge payload, a regex catastrophe), not genuine parallel-compute needs. Fix the accidental blocking before adding thread complexity. And workers don't share normal memory — you pay a serialization cost passing data in/out, so tiny tasks can be <i>slower</i> in a worker than inline (topics 2, 28).</div>
+</div>
+</details>
+
+<details class="card" id="t11">
+<summary><span class="num">11</span><span class="ttl">HTTP servers — http, Express, Fastify</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> you can spin up a server with Node's built-in <code>http</code> module in five lines, but real apps need routing, middleware, body parsing, and error handling — so you reach for a framework. Knowing the raw layer <i>and</i> the framework makes you effective.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p>Node's <code>http</code> module is the raw server (request/response streams). <b>Express</b> and <b>Fastify</b> add routing, <b>middleware</b>, parsing, and ergonomics on top.</p></div>
+  <div class="why"><h5>Why</h5><p>The raw module is fine for tiny things; frameworks give you the request pipeline (middleware), structured routing, and error handling you'd otherwise rebuild.</p></div>
+  <div class="how"><h5>How</h5><p>A request flows through a chain of <b>middleware</b> (auth, logging, parsing) to a route handler, which writes a response. Fastify adds schema-based validation &amp; speed.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">The request pipeline (middleware chain)</div><pre>  request ─►[ logger ]─►[ body parse ]─►[ auth ]─►[ route handler ]─► response
+                each middleware can: read/modify req, respond, or next()
+  Express: flexible, huge ecosystem, callback-style middleware
+  Fastify: faster, schema validation built in, async-first
+  raw http: no routing/middleware — you build it yourself
+</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Analogy 1 — airport security lanes:</b> a request is a passenger passing through stations — ID check (auth), bag scan (body parse), logging — before reaching the gate (route handler). Each station can wave them on (<code>next()</code>) or stop them (respond early). Middleware <i>is</i> that series of checkpoints.</div></div>
+<div class="analogy two"><span class="ic">🏭</span><div><b>Analogy 2 — an assembly line:</b> the request moves down a belt, each worker (middleware) adding or inspecting something — parse the body, attach the user, log it — until the final worker (handler) ships the response. You can insert or remove stations without rebuilding the whole line.</div></div>
+
+<div class="code"><div class="code-label">Express with middleware + a route</div><pre class="js">import express from "express";
+const app = express();
+
+app.use(express.json());                       // body-parsing middleware
+app.use((req, _res, next) =&gt; {                  // logging middleware
+  log.info({ method: req.method, url: req.url }); next();
+});
+app.get("/users/:id", async (req, res, next) =&gt; {
+  try { res.json(await getUser(req.params.id)); }
+  catch (err) { next(err); }                    // → error middleware (topic 8)
+});
+app.listen(config.PORT, () =&gt; log.info(`up on ${config.PORT}`));</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Node can be a web server on its own, but it's very bare-bones. Frameworks like <b>Express</b> and <b>Fastify</b> add the convenient parts: matching URLs to code (routing) and a <b>chain of steps</b> every request passes through — like airport security lanes — for things like logging, reading the request body, and checking login. Each step can handle the request or pass it along. You <i>could</i> build all this yourself, but frameworks save you the trouble.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Use a framework (Express/Fastify) for real apps — routing, middleware, parsing</li>
+<li>Order middleware deliberately (logging → parse → auth → routes → errors)</li>
+<li>Consider Fastify when you want speed + built-in schema validation</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Rebuild routing/middleware on raw <code>http</code> for anything non-trivial</li>
+<li>Forget the error-handling middleware — unhandled route errors crash you (topic 8)</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> in Express (the still-dominant version), <b>async errors don't reach the error middleware on their own</b> — a promise rejection in a route handler becomes an unhandled rejection unless you <code>try/catch</code> and call <code>next(err)</code> (or wrap handlers). This surprises everyone and crashes servers in production. Fastify and Express 5 handle async throws natively; on Express 4 you must wrap every async handler. Middleware order also matters enormously — put body-parsing before routes, error handling last (topics 8, 24).</div>
+</div>
+</details>
+
+<div class="part ts">Part II · <span>TypeScript</span></div>
+
+<details class="card ts-card" id="t12">
+<summary><span class="num">12</span><span class="ttl">Why TypeScript — types as a safety net</span><span class="star">★ core idea</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> a teammate renames a field from <code>userName</code> to <code>username</code>, and three months later a <code>undefined is not a function</code> blows up in production. TypeScript would have caught it the instant you typed it — that's the whole pitch: bugs found at author-time, not 2am.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p>TypeScript is JavaScript plus a <b>static type system</b>. You annotate shapes; the compiler checks them and then <b>erases</b> the types — the output is plain JS.</p></div>
+  <div class="why"><h5>Why</h5><p>It catches a huge class of bugs (typos, wrong shapes, null access) before running, and gives you autocomplete, safe refactors, and living documentation.</p></div>
+  <div class="how"><h5>How</h5><p>The <code>tsc</code> compiler type-checks your code, then emits JS with types stripped. Types exist only at compile time — zero runtime cost, zero runtime checks.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Types check, then vanish</div><pre>  your .ts ──► tsc type-checks ──► emits plain .js (types ERASED)
+                  │ error here                 runs in Node/browser
+                  ▼ (before it ever runs)
+   caught at AUTHOR TIME:  user.usernam  ✗  "did you mean username?"
+   without TS: ships fine, crashes at runtime when that line executes
+   ⚠ types are gone at runtime → they don't validate real input (topic 21)
+</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Analogy 1 — spell-check for code shapes:</b> a red squiggle catches your typo as you write, not after you've printed a thousand copies. TypeScript squiggles when you misuse a shape — call a missing method, pass the wrong argument — right in your editor, before anyone runs it.</div></div>
+<div class="analogy two"><span class="ic">📐</span><div><b>Analogy 2 — a jigsaw where pieces only fit right:</b> types make each function's inputs and outputs a specific puzzle-piece shape. If a piece doesn't fit (wrong type), you can't force the puzzle together — the compiler stops you. JavaScript lets you jam mismatched pieces and discover the mess later.</div></div>
+
+<div class="code"><div class="code-label">The bug TypeScript catches instantly</div><pre class="js">interface User { username: string; age: number }
+
+function greet(u: User) {
+  return `Hi ${u.usernam}`;   // ✗ TS: Property 'usernam' does not exist
+}                              //   caught while typing — never ships
+
+greet({ username: "ada" });   // ✗ TS: 'age' is missing
+// plain JS: both bugs run fine, then explode at runtime</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Plain JavaScript lets you make typos and shape mistakes that only blow up <i>later</i>, when a user hits them. <b>TypeScript</b> is like spell-check for your code: it knows the exact shape of your data and warns you <i>the moment</i> you misuse it — call a function wrong, misspell a field, forget a value. You fix it in your editor instead of getting a 2am crash. After checking, the types disappear and it runs as normal JavaScript.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Adopt TS for anything beyond a script — the refactor safety alone pays off</li>
+<li>Let inference do the work; annotate boundaries (function signatures, exports)</li>
+<li>Remember types are compile-time only — validate real input separately (topic 21)</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Assume types protect you at runtime — a bad API response ignores them</li>
+<li>Over-annotate obvious locals — inference is usually cleaner (topic 13)</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> the number-one TypeScript misconception is that types exist at runtime — they don't. After compilation every type annotation is <i>erased</i>, so a value arriving from the network, a JSON parse, or <code>any</code>-typed library can be a completely different shape than its type claims, and TS won't catch it. Your <code>User</code> type is a <i>promise you make to the compiler</i>, not a runtime guarantee. Untrusted input still needs real validation at the boundary (topic 21).</div>
+</div>
+</details>
+
+<details class="card ts-card" id="t13">
+<summary><span class="num">13</span><span class="ttl">Structural typing &amp; inference</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> coming from Java/C#, you expect to name a type before you can use it. But in TS, if an object <i>has the right shape</i>, it fits — no explicit relationship needed. And you rarely annotate anything, because TS <b>infers</b> types for you. Both surprise newcomers.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p><b>Structural typing</b>: compatibility is by <i>shape</i>, not name ("duck typing" checked at compile time). <b>Inference</b>: TS figures out types from values so you write fewer annotations.</p></div>
+  <div class="why"><h5>Why</h5><p>Structural typing makes TS flexible and JS-like; inference keeps code clean — you get safety without the annotation noise of nominal systems.</p></div>
+  <div class="how"><h5>How</h5><p>If a value has all required members of a type, it's assignable — regardless of declared name. TS infers variable, return, and generic types from usage.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Shape fits, name irrelevant — and inference</div><pre>  STRUCTURAL: "has an x and y number? → it's a Point"
+    type Point = { x: number; y: number }
+    const p = { x: 1, y: 2, label: "a" }   // extra prop ok
+    takesPoint(p)  ✓  (shape matches, no 'implements Point' needed)
+
+  INFERENCE:
+    const n = 42          // TS infers: number  (no annotation)
+    const arr = [1, 2]    // number[]
+    function id(x) → return type inferred from x
+</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Analogy 1 — hiring by skills, not by diploma:</b> structural typing hires anyone who <i>can do the job</i> (has the right methods), regardless of what school (class name) they came from. If it can quack, it's a duck. Nominal systems demand the right diploma even if the skills are identical.</div></div>
+<div class="analogy two"><span class="ic">🔍</span><div><b>Analogy 2 — a smart assistant that fills in the blanks:</b> inference is an assistant who sees <code>const price = 9.99</code> and silently notes "that's a number" without you saying so. You only spell things out at the important doorways (function inputs/outputs); everywhere else, it just knows.</div></div>
+
+<div class="code"><div class="code-label">Shape compatibility + let inference work</div><pre class="js">type Named = { name: string };
+function hello(x: Named) { return `hi ${x.name}`; }
+
+const dog = { name: "Rex", legs: 4 };  // not declared as Named...
+hello(dog);                             // ✓ structurally compatible
+
+// inference: annotate the boundary, not every local
+function total(items: { price: number }[]) {
+  return items.reduce((s, i) =&gt; s + i.price, 0);  // return inferred: number
+}</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>TypeScript decides if two things match by looking at their <b>shape</b>, not their name — "if it has a name and an age, it counts as a Person," no formal label needed. And it's smart enough to <b>figure out most types on its own</b> from the values you write, so you don't have to spell out every type. You mainly write types at the "doorways" — what goes into and comes out of your functions — and let TS handle the rest.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Let inference handle locals; annotate function params, returns, and exports</li>
+<li>Design by shape — accept the minimal shape a function needs</li>
+<li>Trust structural compatibility; you rarely need explicit <code>implements</code></li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Annotate every variable — noisy and fights inference</li>
+<li>Assume TS is nominal — unrelated types with matching shapes are compatible</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> structural typing has a sharp edge called <b>excess property checks</b> — passing an <i>object literal</i> directly with extra fields is rejected (<code>hello({ name: "x", oops: 1 })</code> errors), but passing the <i>same object via a variable</i> is allowed. This inconsistency confuses everyone. It's a deliberate typo-catcher for literals. Also, inference can widen a <code>const</code> object's fields to general types (<code>string</code> not <code>"GET"</code>), breaking discriminated unions until you add <code>as const</code> (topics 15, 18).</div>
+</div>
+</details>
+
+<details class="card ts-card" id="t14">
+<summary><span class="num">14</span><span class="ttl">interface vs type — and when to use each</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> you need to describe an object's shape and see both <code>interface User {}</code> and <code>type User = {}</code> in the codebase. They overlap 90%, but the 10% difference (declaration merging, unions, computed types) determines which to reach for.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p>Both name a type. <b>interface</b> describes object shapes and can be <i>extended</i> and <i>merged</i>. <b>type</b> aliases <i>any</i> type — unions, primitives, tuples, mapped/computed types.</p></div>
+  <div class="why"><h5>Why</h5><p>Interfaces are ideal for object contracts and public APIs (extendable, mergeable). Type aliases are needed for unions and type-level computation.</p></div>
+  <div class="how"><h5>How</h5><p>Use <code>interface</code> for object shapes you may extend; <code>type</code> for unions, intersections, tuples, and anything the interface can't express.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Overlap 90%, differ at the edges</div><pre>  INTERFACE                       TYPE
+  ─────────                       ────
+  object shapes                   ANY type: unions, tuples, primitives
+  extends (inheritance)           &amp; and | (intersection / union)
+  declaration MERGING (reopen)    computed / mapped / conditional types
+  great for public API contracts  great for "A | B", utility types
+  → both work for plain objects; pick by what ELSE you need
+</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Analogy 1 — a form template vs a formula:</b> an <code>interface</code> is a fill-in form describing an object's fields, and you can staple extra pages to it (extend/merge). A <code>type</code> is a formula that can express "this OR that," combine shapes, or compute new shapes — more like algebra than a form.</div></div>
+<div class="analogy two"><span class="ic">🧱</span><div><b>Analogy 2 — Lego bricks vs a recipe:</b> interfaces are bricks you snap together and extend (<code>extends</code>). A <code>type</code> is a recipe that can say "either soup or salad" (union) or "soup <i>and</i> a side" (intersection) — expressing combinations bricks can't.</div></div>
+
+<div class="code"><div class="code-label">Each where it shines</div><pre class="js">// interface: object contract you might extend
+interface User { id: string; name: string }
+interface Admin extends User { role: "admin" }
+
+// type: unions and things interface can't do
+type Status = "active" | "banned" | "pending";   // union — needs type
+type Point = [number, number];                    // tuple
+type WithId&lt;T&gt; = T &amp; { id: string };              // intersection/generic
+// rule of thumb: interface for objects/APIs, type for everything else</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Both <code>interface</code> and <code>type</code> let you name a shape, and for plain objects they're basically the same. The difference: <code>interface</code> is best for describing objects you might <b>build on top of</b> (extend), while <code>type</code> can also describe "this <i>or</i> that" choices (unions) and fancier combinations. Simple rule: use <code>interface</code> for object shapes, <code>type</code> when you need a union or something clever.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Use <code>interface</code> for object shapes and extendable public API contracts</li>
+<li>Use <code>type</code> for unions, tuples, and computed/mapped types</li>
+<li>Pick one convention per team for the overlapping cases and be consistent</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Agonize over it for plain objects — they're interchangeable there</li>
+<li>Try to express a union with <code>interface</code> — it can't; use <code>type</code></li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> interfaces support <b>declaration merging</b> — two <code>interface User</code> declarations in scope silently combine into one. This is a feature for augmenting library types (e.g. adding a field to Express's <code>Request</code>), but a footgun when two unrelated interfaces accidentally share a name and merge into a Frankenstein type with no error. Type aliases <i>can't</i> merge (duplicate <code>type</code> = error), which is often safer for your own app code (topics 22, 13).</div>
+</div>
+</details>
+
+<details class="card ts-card" id="t15">
+<summary><span class="num">15</span><span class="ttl">Unions, narrowing &amp; discriminated unions</span><span class="star">★ core idea</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> a value can be a success <i>or</i> an error, a string <i>or</i> a number. Union types model "one of several," and <b>narrowing</b> lets TS know which one you're holding in each branch — turning runtime <code>if</code> checks into compile-time safety.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p>A <b>union</b> (<code>A | B</code>) is "one of these types." <b>Narrowing</b> is how TS deduces the specific type inside a branch. A <b>discriminated union</b> tags each variant with a literal field for clean, exhaustive handling.</p></div>
+  <div class="why"><h5>Why</h5><p>They model real-world "either/or" data precisely and make impossible states unrepresentable — the compiler forces you to handle every case.</p></div>
+  <div class="how"><h5>How</h5><p>Check with <code>typeof</code>, <code>in</code>, or a literal tag; inside the branch TS narrows to that variant. A common tag field (<code>kind</code>) enables exhaustive <code>switch</code>.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Tag each variant, switch exhaustively</div><pre>  type Result =
+    | { kind: "ok";  value: number }      ← discriminant: "kind"
+    | { kind: "err"; message: string }
+
+  switch (r.kind) {
+    case "ok":  r.value    // TS knows: value exists here
+    case "err": r.message  // TS knows: message exists here
+    default: assertNever(r) // ✓ compile error if a case is unhandled
+  }
+</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Analogy 1 — mail sorted by a stamp:</b> the discriminant field is a colored stamp on each envelope. Once you read the stamp ("ok" or "err"), you know exactly what's inside and how to handle it. Without the stamp you'd have to guess the contents; the tag makes each branch certain.</div></div>
+<div class="analogy two"><span class="ic">🚦</span><div><b>Analogy 2 — a traffic light with defined states:</b> a light is red, yellow, or green — never "sort of red." Discriminated unions model exactly those distinct states, and an exhaustive switch is like a rule that <i>must</i> specify behavior for every color, so you can't forget one.</div></div>
+
+<div class="code"><div class="code-label">Narrowing + exhaustive handling</div><pre class="js">type Shape =
+  | { kind: "circle"; r: number }
+  | { kind: "rect"; w: number; h: number };
+
+function area(s: Shape): number {
+  switch (s.kind) {
+    case "circle": return Math.PI * s.r ** 2;   // s narrowed to circle
+    case "rect":   return s.w * s.h;            // s narrowed to rect
+    default: {
+      const _exhaustive: never = s;   // ✗ compile error if a case is missing
+      return _exhaustive;
+    }
+  }
+}</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Sometimes a value can be <b>one of a few things</b> — like "success or failure." A union type says exactly that. Then, when you check which one it is (with an <code>if</code> or <code>switch</code>), TypeScript is smart enough to know "oh, in this branch it's the success kind" and lets you use the right fields safely. Give each option a little label (like <code>kind: "ok"</code>) and TS can even <b>force you to handle every option</b>, so you never forget a case.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Model "either/or" data as discriminated unions with a literal tag</li>
+<li>Use an exhaustive <code>switch</code> + a <code>never</code> default to catch missed cases at compile time</li>
+<li>Narrow with <code>typeof</code>, <code>in</code>, or the tag — then use the specific fields safely</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Use loose optional fields (<code>value?</code> + <code>error?</code>) where a tagged union is clearer</li>
+<li>Cast to access a variant's fields — narrow properly so TS proves it</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> the exhaustiveness check (the <code>never</code> default) is the underrated superpower here — add a new variant to the union and every non-exhaustive <code>switch</code> lights up red across your codebase, telling you exactly what to update. Skip it, and adding a variant silently falls through to a wrong default at runtime. Also, narrowing can be "un-narrowed" by an <code>await</code> or a function call in between — TS conservatively forgets what it knew if the value could have changed (topics 13, 18).</div>
+</div>
+</details>
+
+<details class="card ts-card" id="t16">
+<summary><span class="num">16</span><span class="ttl">Generics — reusable, type-safe code</span><span class="star">★ core idea</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> you write a <code>first(arr)</code> helper. Typed as <code>any[]</code>, it throws away type info — callers get <code>any</code> back. <b>Generics</b> let the function remember the type it was given, so <code>first(numbers)</code> returns a <code>number</code>, not <code>any</code>.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p><b>Generics</b> are type <i>parameters</i> — placeholders (<code>&lt;T&gt;</code>) that let a function, class, or type work over many types while preserving the specific one.</p></div>
+  <div class="why"><h5>Why</h5><p>They give you reuse <i>and</i> safety — write once, keep exact types. Without them you'd duplicate code or fall back to unsafe <code>any</code>.</p></div>
+  <div class="how"><h5>How</h5><p>Declare a type parameter <code>&lt;T&gt;</code>; TS infers it from arguments. <b>Constraints</b> (<code>T extends …</code>) limit what <code>T</code> can be while keeping it specific.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">A placeholder the compiler fills in</div><pre>  function first&lt;T&gt;(arr: T[]): T | undefined { return arr[0]; }
+
+  first([1, 2, 3])        T = number  → returns number
+  first(["a", "b"])       T = string  → returns string
+  first(users)            T = User    → returns User
+        ▲ the exact type flows THROUGH the function (no 'any')
+
+  constraint: &lt;T extends { id: string }&gt;  → T must have an id
+</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Analogy 1 — a labeled shipping box:</b> a generic is a box that works for anything, but it <i>remembers what you put in it</i>. Put in books, you get books out — not "generic contents." <code>any</code> is a box that forgets its label, so you never know what you'll pull out. Generics keep the label.</div></div>
+<div class="analogy two"><span class="ic">🏭</span><div><b>Analogy 2 — a machine with swappable molds:</b> one injection-molding machine (the function) makes parts of whatever mold (<code>T</code>) you load — same machine, exact output shape. You don't build a separate machine per part, and you don't get shapeless blobs (<code>any</code>). The mold is the type parameter.</div></div>
+
+<div class="code"><div class="code-label">Preserve the type through the function</div><pre class="js">function first&lt;T&gt;(arr: T[]): T | undefined { return arr[0]; }
+const n = first([1, 2, 3]);       // n: number  (not any!)
+const s = first(["a", "b"]);      // s: string
+
+// constrained generic: T must have an id
+function byId&lt;T extends { id: string }&gt;(items: T[], id: string) {
+  return items.find((x) =&gt; x.id === id);   // returns T | undefined
+}
+byId(users, "u1");                // keeps the full User type</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Say you write a helper that grabs the first item of a list. You want it to work for a list of <i>anything</i> — numbers, users, whatever — but still remember what kind it got, so if you give it numbers, it gives back a number. <b>Generics</b> are a placeholder (written <code>&lt;T&gt;</code>) that says "whatever type comes in, that same type comes out." One reusable function, full type safety — instead of writing a separate version for each type or giving up and using the unsafe <code>any</code>.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Use generics to keep exact types flowing through reusable helpers</li>
+<li>Add constraints (<code>T extends …</code>) so <code>T</code> has the members you need</li>
+<li>Let TS infer type args from usage — you rarely pass them explicitly</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Reach for <code>any</code> when a generic keeps the type safely (topic 18)</li>
+<li>Over-genericize simple code — generics that add no reuse just add noise</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> generics are tempting to overuse — a function with three type parameters and nested constraints that only ever gets called with one concrete type is <i>abstraction for its own sake</i>, and it makes error messages cryptic and code unreadable. Add a generic only when you genuinely need one type to <i>flow through</i> to the output or relate two arguments. If <code>T</code> appears only once in a signature, it probably shouldn't be generic at all (topics 12, 17).</div>
+</div>
+</details>
+
+<details class="card ts-card" id="t17">
+<summary><span class="num">17</span><span class="ttl">Utility types — Partial, Pick, Omit, Record</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> you have a <code>User</code> type and now need "a User with all fields optional" (for a PATCH), "just the id and name" (for a list), or "User without the password" (for an API response). Rewriting each by hand is error-prone. <b>Utility types</b> derive them automatically.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p>Built-in generic types that <b>transform</b> existing types: <code>Partial&lt;T&gt;</code> (all optional), <code>Pick&lt;T,K&gt;</code>, <code>Omit&lt;T,K&gt;</code>, <code>Record&lt;K,V&gt;</code>, <code>Required</code>, <code>Readonly</code>, <code>ReturnType</code>, and more.</p></div>
+  <div class="why"><h5>Why</h5><p>They keep derived types <b>in sync</b> with the source — change <code>User</code> once and every derived type updates. No hand-maintained duplicates drifting apart.</p></div>
+  <div class="how"><h5>How</h5><p>They're generic mapped types over your type. Compose them (<code>Omit&lt;User, "password"&gt;</code>) to shape exactly the type you need.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Derive types instead of duplicating</div><pre>  type User = { id: string; name: string; password: string }
+
+  Partial&lt;User&gt;           → all fields optional        (PATCH body)
+  Pick&lt;User, "id"|"name"&gt; → { id, name }               (list view)
+  Omit&lt;User, "password"&gt;  → { id, name }               (safe API output)
+  Record&lt;string, User&gt;    → { [k: string]: User }      (a lookup map)
+  change User → every derived type updates automatically ✓
+</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Analogy 1 — a master document and auto-generated views:</b> <code>User</code> is the master doc. Utility types are saved "views" — a summary (Pick), a redacted copy (Omit), a draft with everything optional (Partial). Edit the master and every view refreshes. Hand-copying would leave stale, mismatched versions.</div></div>
+<div class="analogy two"><span class="ic">🎛️</span><div><b>Analogy 2 — photo filters:</b> your original photo is the type; filters transform it without editing the original — blur out a field (Omit), crop to two fields (Pick), make everything faded/optional (Partial). Stack filters (compose) to get exactly the look you want, always derived from the one source.</div></div>
+
+<div class="code"><div class="code-label">Derive, don't duplicate</div><pre class="js">interface User { id: string; name: string; password: string }
+
+type UserPatch  = Partial&lt;User&gt;;              // all optional (PATCH)
+type UserSummary = Pick&lt;User, "id" | "name"&gt;;  // list view
+type SafeUser   = Omit&lt;User, "password"&gt;;      // API response (no secret)
+type UsersById  = Record&lt;string, User&gt;;        // { [id]: User } lookup
+
+function toResponse(u: User): SafeUser {
+  const { password, ...safe } = u; return safe;   // never leak the secret
+}</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Once you have a type like <code>User</code>, you often need slight variations: all fields optional (for updates), only a couple fields (for a list), or the User without the password (for what you send back). Instead of rewriting those by hand — and risking them drifting out of sync — TypeScript has <b>ready-made helpers</b> (<code>Partial</code>, <code>Pick</code>, <code>Omit</code>, <code>Record</code>) that build the variation for you. Change <code>User</code> once and all the variations update themselves.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Derive related types with utility types so they stay in sync with the source</li>
+<li>Use <code>Omit</code> to strip secrets (<code>password</code>) from API response types</li>
+<li>Compose them: <code>Partial&lt;Pick&lt;User, "name" | "age"&gt;&gt;</code></li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Hand-maintain parallel types that must match — they will drift</li>
+<li>Rely on a <code>SafeUser</code> <i>type</i> to actually remove the password at runtime — strip it in code too</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> <code>Omit&lt;User, "password"&gt;</code> removes the field from the <i>type</i>, not from the <i>runtime object</i> — the actual <code>user.password</code> is still there and will happily serialize into your JSON response unless you also delete it in code. Teams ship password/PII leaks precisely because they trusted the type. Utility types shape compile-time contracts; you must still strip sensitive fields at runtime (topics 12, 29).</div>
+</div>
+</details>
+
+<details class="card ts-card" id="t18">
+<summary><span class="num">18</span><span class="ttl">any vs unknown vs never</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> you don't know a value's type, so you slap <code>any</code> on it — and silently disable type-checking for everything it touches. <code>unknown</code> is the safe alternative, and <code>never</code> is the "this can't happen" type. Confusing these three quietly guts your type safety.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p><b><code>any</code></b>: opt out of checking (anything goes). <b><code>unknown</code></b>: "some type, but you must narrow before use." <b><code>never</code></b>: no value is possible (impossible states, exhaustiveness).</p></div>
+  <div class="why"><h5>Why</h5><p><code>any</code> is a hole in your type safety that spreads; <code>unknown</code> keeps safety by forcing a check; <code>never</code> proves code is unreachable.</p></div>
+  <div class="how"><h5>How</h5><p>Prefer <code>unknown</code> for untyped input and narrow it. Reserve <code>any</code> for rare escape hatches. Use <code>never</code> for exhaustiveness (topic 15) and impossible branches.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">The safety difference</div><pre>  any:      const x: any = json;   x.foo.bar()   // no error, MAY crash ✗
+  unknown:  const x: unknown = json;
+              x.foo               // ✗ TS: must narrow first
+              if (isUser(x)) x.name   // ✓ safe after a check
+  never:    a value that can't exist — return type of a throw,
+            the exhaustiveness default (topic 15)
+  any = "trust me" (unsafe)   unknown = "prove it" (safe)
+</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Analogy 1 — a mystery box:</b> <code>any</code> is grabbing blindly into a mystery box and using whatever you pull as if you know it — sometimes it bites. <code>unknown</code> is the same box, but you're required to <i>look and identify</i> what you grabbed before using it. <code>never</code> is an empty box that, by definition, holds nothing.</div></div>
+<div class="analogy two"><span class="ic">🛂</span><div><b>Analogy 2 — border control:</b> <code>any</code> waves everyone through without checking passports (unsafe). <code>unknown</code> demands ID before entry — you must verify who they are first (narrow). <code>never</code> is a checkpoint no one can pass, marking a place that should be impossible to reach.</div></div>
+
+<div class="code"><div class="code-label">Prefer unknown; narrow before use</div><pre class="js">// BAD: any disables checking and spreads
+function parseA(json: string): any { return JSON.parse(json); }
+parseA("{}").anything.goes();     // no error → runtime crash
+
+// GOOD: unknown forces a check
+function parseU(json: string): unknown { return JSON.parse(json); }
+const data = parseU("{}");
+if (typeof data === "object" &amp;&amp; data &amp;&amp; "name" in data) {
+  // narrowed — safe to use data.name here
+}
+// never: exhaustiveness (topic 15) &amp; functions that always throw
+function fail(msg: string): never { throw new Error(msg); }</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>When you don't know what type something is, you have two choices. <code>any</code> means "don't check anything" — easy, but it turns off safety and lets bugs through. <code>unknown</code> means "I don't know yet, so <b>make me check</b> before I use it" — a little more work, but safe. And <code>never</code> is TypeScript's way of saying "this situation is impossible." Reach for <code>unknown</code>, avoid <code>any</code>, and let <code>never</code> guard the impossible cases.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Use <code>unknown</code> for untyped/external data and narrow before using it</li>
+<li>Use <code>never</code> for exhaustiveness checks and always-throw functions</li>
+<li>Enable <code>noImplicitAny</code> so accidental <code>any</code> is flagged (topic 20)</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Reach for <code>any</code> to silence an error — you disable checking for everything downstream</li>
+<li>Let <code>any</code> spread through your codebase from one untyped library</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> <code>any</code> is <i>contagious</i> — it doesn't just disable checking on one value, it spreads: anything derived from an <code>any</code> becomes <code>any</code>, silently hollowing out type safety across whole call chains while your editor still shows green. One <code>any</code>-typed API client can un-type a feature. That's why a single untyped dependency or a lazy <code>as any</code> cast is more damaging than it looks. Use <code>unknown</code> at boundaries and quarantine unavoidable <code>any</code> behind a typed wrapper (topics 21, 22).</div>
+</div>
+</details>
+
+<details class="card ts-card" id="t19">
+<summary><span class="num">19</span><span class="ttl">Type guards &amp; assertions</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> you have an <code>unknown</code> from a parsed JSON and need TS to treat it as a <code>User</code>. You can <i>assert</i> "trust me, it's a User" (<code>as User</code> — unchecked and dangerous) or write a <b>type guard</b> that actually verifies it and teaches TS the type safely.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p>A <b>type guard</b> is a function returning <code>x is T</code> that <i>checks</i> a value and narrows it. A <b>type assertion</b> (<code>as T</code>) just <i>tells</i> TS a type with no runtime check.</p></div>
+  <div class="why"><h5>Why</h5><p>Guards give you safety <i>and</i> narrowing for real data. Assertions bypass the compiler — convenient but a lie if you're wrong, causing silent runtime bugs.</p></div>
+  <div class="how"><h5>How</h5><p>Write <code>function isUser(x): x is User</code> that returns a boolean after checking fields; TS narrows in the <code>true</code> branch. Use <code>as</code> only when you truly know more than TS.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Verify (guard) vs merely claim (assert)</div><pre>  ASSERTION (unchecked):  const u = data as User;   // "trust me"
+     if data isn't a User → no error now, CRASH later ✗
+
+  TYPE GUARD (checked):
+     function isUser(x: unknown): x is User {
+       return typeof x === "object" &amp;&amp; x !== null &amp;&amp; "id" in x;
+     }
+     if (isUser(data)) { data.id }   // ✓ TS narrows, AND it's real
+</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Analogy 1 — checking ID vs claiming to know someone:</b> a type guard is a bouncer who actually checks the ID before letting someone in (verified). An assertion is you telling the bouncer "he's with me" without proof — fine if true, a problem if you're wrong. Guards verify; assertions vouch.</div></div>
+<div class="analogy two"><span class="ic">🧪</span><div><b>Analogy 2 — a lab test vs a label:</b> a guard runs the test and confirms what the substance is. An assertion just slaps a label on the bottle. Trust the label and it's actually something else, and the reaction (runtime crash) happens later, far from the mislabeling.</div></div>
+
+<div class="code"><div class="code-label">A real guard beats a cast</div><pre class="js">// assertion — no check, dangerous with external data
+const risky = JSON.parse(body) as User;    // lies if body isn't a User
+
+// type guard — verifies, then narrows safely
+function isUser(x: unknown): x is User {
+  return typeof x === "object" &amp;&amp; x !== null
+    &amp;&amp; "id" in x &amp;&amp; typeof (x as any).id === "string";
+}
+const data: unknown = JSON.parse(body);
+if (isUser(data)) { save(data); }          // ✓ safe &amp; typed
+else { throw new Error("bad payload"); }
+// best for whole-object validation: a schema library (zod) — topic 21</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>When you have a value and want TypeScript to treat it as a specific type, you have two options. You can <b>assert</b> — basically say "trust me, it's a User" — but if you're wrong, it crashes later with no warning. Or you can write a <b>type guard</b> — a little function that actually <i>checks</i> the value and only then tells TS "yes, it's a User." Guards are safe because they verify; assertions are just promises you might break.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Write type guards (<code>x is T</code>) to safely narrow real/external data</li>
+<li>Reserve <code>as</code> for when you genuinely know more than the compiler can</li>
+<li>For whole objects, prefer a schema validator (zod) over hand-written guards (topic 21)</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Use <code>as T</code> on untrusted input — you're disabling the safety net</li>
+<li>Chain <code>as unknown as T</code> to force a cast — that's a code smell hiding a bug</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> a type assertion (<code>as</code>) generates <i>zero</i> runtime code — it's a compile-time claim only, so <code>data as User</code> on a malformed API response produces a value that TS <i>thinks</i> is a <code>User</code> but isn't, and the crash surfaces far away where you finally touch a missing field. The double-cast <code>x as unknown as T</code> is an even louder alarm: you're explicitly telling the compiler to stop protecting you. For anything crossing a trust boundary, validate at runtime — don't assert (topics 18, 21).</div>
+</div>
+</details>
+
+<details class="card ts-card" id="t20">
+<summary><span class="num">20</span><span class="ttl">tsconfig &amp; strict mode</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> your TS project "compiles fine," yet <code>undefined</code> bugs still slip through — because <code>strict</code> is off and TS isn't checking for null. <code>tsconfig.json</code> is where TypeScript's rigor is dialed in, and <code>strict</code> is the single most important setting.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p><code>tsconfig.json</code> configures the compiler: target JS version, module system, output, and <b>type-checking strictness</b>. <code>"strict": true</code> turns on a bundle of the important checks.</p></div>
+  <div class="why"><h5>Why</h5><p>Without strict mode (especially <code>strictNullChecks</code>), TS lets <code>null</code>/<code>undefined</code> flow anywhere — you lose most of TS's bug-catching value.</p></div>
+  <div class="how"><h5>How</h5><p>Set <code>strict: true</code> from day one. It enables <code>strictNullChecks</code>, <code>noImplicitAny</code>, and more. Add <code>target</code>, <code>module</code>, and <code>outDir</code> to control output.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">strict flips on the checks that matter</div><pre>  "strict": true  ≈ turns on all of:
+    strictNullChecks    → null/undefined must be handled explicitly
+    noImplicitAny       → no silent 'any' on untyped params
+    strictFunctionTypes, strictBindCallApply, ...
+
+  without strictNullChecks:  const u: User = find(); u.name  // may be undefined!
+  with it:                   find() returns User | undefined → TS forces a check
+</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Analogy 1 — a smoke detector's sensitivity:</b> <code>tsconfig</code> is the panel; <code>strict</code> is turning the detector to full sensitivity. On low sensitivity it ignores real smoke (null bugs) until there's a fire. Full sensitivity catches the wisp early. Running TS without strict is like a detector with the battery half out.</div></div>
+<div class="analogy two"><span class="ic">🧗</span><div><b>Analogy 2 — climbing with vs without a harness:</b> non-strict TS lets you climb (write code) but skips the safety gear for the scariest fall — null/undefined. <code>strict</code> clips you in: you can't proceed past a possibly-empty hold without securing it first. Slower to clip, but it's the falls that kill.</div></div>
+
+<div class="code"><div class="code-label">A sane starting tsconfig</div><pre class="json">{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "outDir": "dist",
+    "sourceMap": true,
+    "esModuleInterop": true
+  },
+  "include": ["src"]
+}</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span><code>tsconfig.json</code> is the <b>settings file</b> for TypeScript — it decides how picky the checker is and what kind of JavaScript to produce. The most important setting is <code>"strict": true</code>. With it off, TypeScript ignores a huge category of bugs (especially "this might be empty/undefined"), so you lose most of the protection you came for. Turn <code>strict</code> on from the very start — it's much harder to add later.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Set <code>"strict": true</code> from day one of a project</li>
+<li>Add <code>noUncheckedIndexedAccess</code> to catch unsafe array/object indexing</li>
+<li>Match <code>target</code>/<code>module</code> to your Node version and module system (topic 4)</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Leave strict off "to move faster" — you forfeit TS's main benefit</li>
+<li>Retrofit strict onto a huge codebase all at once — it's a painful flag day</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> turning <code>strict</code> on <i>after</i> a codebase has grown is brutal — <code>strictNullChecks</code> alone can surface thousands of "possibly undefined" errors that were always latent bugs, and teams often bail and leave it off, permanently forfeiting TS's biggest win. Start strict; you can't easily add it later. And note <code>strict</code> is a moving target — new TS versions fold new checks into it, so an upgrade can introduce fresh errors (that's a feature, catching real issues) (topics 12, 18).</div>
+</div>
+</details>
+
+<details class="card ts-card" id="t21">
+<summary><span class="num">21</span><span class="ttl">Typing the boundary — runtime validation (zod)</span><span class="star">★ core idea</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> your API handler is typed <code>(body: CreateUser)</code>, so you trust <code>body.email</code>. But the request is just JSON from the internet — TS types are erased at runtime (topic 12), so a malicious or buggy client can send anything. You need <b>runtime validation</b> at every trust boundary.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p>Validating untrusted input (HTTP bodies, env, DB rows, third-party APIs) at runtime with a schema library like <b>zod</b>, which also <i>infers</i> the TS type from the schema.</p></div>
+  <div class="why"><h5>Why</h5><p>TS types vanish at runtime, so a type annotation is <i>not</i> a guarantee about real data. One schema gives you both a runtime check <b>and</b> a static type — kept in sync.</p></div>
+  <div class="how"><h5>How</h5><p>Define a schema, <code>parse()</code> incoming data (throws on invalid), and derive the type with <code>z.infer</code>. Validate at the edge; trust freely inside.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Validate at the edge; trust within</div><pre>  internet ──JSON──►[ zod schema.parse() ]──► typed &amp; verified ──► app
+     untrusted           throws on bad input        safe to use
+  one schema gives you BOTH:
+     • runtime check (real guarantee)
+     • static type via z.infer&lt;typeof Schema&gt;  (kept in sync)
+  skip this → your CreateUser type is a hope, not a fact
+</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Analogy 1 — customs at the border:</b> inside your country (your code) you trust documents. But at the border (the API edge), customs inspects everything entering (validation). A TS type without runtime validation is trusting a stranger's word that their bag is safe — customs actually opens it.</div></div>
+<div class="analogy two"><span class="ic">💧</span><div><b>Analogy 2 — a water filter at the intake:</b> you filter water where it <i>enters</i> the house, then trust every tap inside. Validate input once at the boundary, and the rest of your typed code drinks safely. No filter at the intake means every tap is a gamble, no matter how clean the pipes look.</div></div>
+
+<div class="code"><div class="code-label">One schema → runtime check + static type</div><pre class="js">import { z } from "zod";
+
+const CreateUser = z.object({
+  email: z.string().email(),
+  age: z.number().int().min(0),
+});
+type CreateUser = z.infer&lt;typeof CreateUser&gt;;   // static type, in sync
+
+app.post("/users", (req, res) =&gt; {
+  const result = CreateUser.safeParse(req.body);   // runtime check
+  if (!result.success) return res.status(400).json(result.error);
+  const user = result.data;      // ✓ verified AND typed as CreateUser
+  save(user);
+});</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Remember TypeScript's types <b>disappear when the code runs</b>. So even though your function says "the body is a CreateUser," the actual data came from the internet and could be <i>anything</i>. You must <b>actually check it</b> when it arrives, using a tool like <b>zod</b>. Bonus: zod gives you the check <i>and</i> the TypeScript type from one definition, so they never drift apart. Check untrusted data at the door; trust it everywhere inside.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Validate all untrusted input at the boundary (bodies, params, env, external APIs)</li>
+<li>Derive the TS type from the schema (<code>z.infer</code>) so type and check stay in sync</li>
+<li>Validate env vars and even DB rows if they can drift from your types</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Trust a TS type on data from outside your program — types don't run</li>
+<li>Cast request bodies with <code>as</code> — that's a lie about untrusted data (topic 19)</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> this is where the "types are erased" fact (topic 12) turns into real security bugs — teams annotate a handler <code>(body: CreateUser)</code>, feel safe, and ship an endpoint that will cheerfully process <code>{ age: "DROP TABLE" }</code> because <i>nothing checks at runtime</i>. The type is a comment the compiler happens to read; it does nothing to the actual request. Every trust boundary — HTTP, queue messages, env, third-party responses — needs runtime validation, not just a type (topics 12, 29).</div>
+</div>
+</details>
+
+<details class="card ts-card" id="t22">
+<summary><span class="num">22</span><span class="ttl">Declaration files &amp; typing libraries</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> you install a JavaScript-only package and TS complains it has no types, or you need to add a property to Express's <code>Request</code>. <b>Declaration files</b> (<code>.d.ts</code>) are how types are described for JS code — including the whole <code>@types</code> ecosystem.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p><b>Declaration files</b> (<code>.d.ts</code>) contain <i>types only</i>, no implementation. They describe the shape of JS code so TS can check calls into it — used for libraries and to augment existing types.</p></div>
+  <div class="why"><h5>Why</h5><p>Most of the JS ecosystem is untyped or ships types separately (<code>@types/*</code>). Declaration files let TS understand and check those libraries and let you extend types you don't own.</p></div>
+  <div class="how"><h5>How</h5><p>Libraries ship <code>.d.ts</code> (or you install <code>@types/pkg</code>). You can write your own to type a JS module or <i>augment</i> types via declaration merging (topic 14).</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Types without implementation</div><pre>  library.js  (runtime code, no types)
+  library.d.ts (types only):  export function foo(x: number): string
+        │ TS reads this to check YOUR calls into the JS lib
+  sources of types:
+    • bundled with the package (best)
+    • @types/pkg from DefinitelyTyped  (npm i -D @types/express)
+    • your own .d.ts for untyped modules or to AUGMENT existing types
+</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Analogy 1 — a menu without the kitchen:</b> a <code>.d.ts</code> is the menu — it lists what's available and what each dish takes and returns, without the recipes (implementation). TS reads the menu to make sure you order correctly, even though the cooking happens in plain JavaScript elsewhere.</div></div>
+<div class="analogy two"><span class="ic">🗺️</span><div><b>Analogy 2 — a map of a building you didn't design:</b> when you use a library you didn't write, the <code>.d.ts</code> is a floor plan showing every room (function) and its doors (parameters). With the map, TS can stop you from walking into a wall (wrong call). No map, and you're feeling around in the dark (<code>any</code>).</div></div>
+
+<div class="code"><div class="code-label">Get types, and augment ones you don't own</div><pre class="js">// 1) most libs: install types if not bundled
+//    npm i -D @types/express     (DefinitelyTyped)
+
+// 2) type an untyped JS module yourself (my-lib.d.ts)
+declare module "legacy-lib" {
+  export function doThing(n: number): string;
+}
+
+// 3) AUGMENT an existing type (add req.user to Express) — express.d.ts
+declare global {
+  namespace Express { interface Request { user?: { id: string } } }
+}
+export {};   // make this file a module</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>A lot of JavaScript libraries don't come with TypeScript types built in. A <b>declaration file</b> (<code>.d.ts</code>) is a "types-only" description — it says what functions exist and what they take and return, without the actual code. That lets TypeScript check that you're <i>using</i> the library correctly. Often you just install a matching <code>@types/...</code> package; sometimes you write a small <code>.d.ts</code> yourself, or use one to <b>add</b> a field to a type you don't own (like attaching the logged-in user to a request).</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Install <code>@types/pkg</code> when a JS library doesn't bundle its own types</li>
+<li>Write a small <code>.d.ts</code> to type an untyped module you depend on</li>
+<li>Use module augmentation to safely add fields to library types (e.g. <code>Request.user</code>)</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Fall back to <code>any</code> for a whole untyped library — write a minimal <code>.d.ts</code> instead</li>
+<li>Put runtime code in a <code>.d.ts</code> — they're types only, erased entirely</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> <code>@types</code> packages version <i>independently</i> from the library they describe, so a mismatch — <code>@types/node</code> ahead of your Node version, or <code>@types/express@5</code> against <code>express@4</code> — produces type errors that describe an API you don't actually have. When the types and reality disagree, check that versions line up before trusting the error. And a hand-written <code>.d.ts</code> is an <i>unchecked promise</i>: if it lies about the JS, TS believes the lie (topics 14, 5).</div>
+</div>
+</details>
+
+<div class="part prod">Part III · <span>Building &amp; Shipping</span></div>
+
+<details class="card prod-card" id="t23">
+<summary><span class="num">23</span><span class="ttl">Project setup &amp; tooling — tsx, tsc, esbuild</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> you write TypeScript, but Node runs JavaScript. So how do you <i>run</i> your <code>.ts</code> files in dev, and <i>ship</i> them to prod? The answer is a small toolchain: a fast runner for dev, and a compiler/bundler for the build.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p>The tools that turn TS into runnable JS: <b>tsc</b> (official type-check + emit), <b>tsx</b>/ts-node (run TS directly in dev), <b>esbuild/swc</b> (ultra-fast transpile/bundle, no type-check).</p></div>
+  <div class="why"><h5>Why</h5><p>Fast tools (esbuild/swc) transpile in milliseconds but <i>skip type-checking</i>; <code>tsc</code> is slower but checks types. Real setups use both: fast run + separate type-check.</p></div>
+  <div class="how"><h5>How</h5><p>Dev: <code>tsx watch</code> for instant reloads. Build: transpile with esbuild/swc/tsc and <b>type-check separately</b> with <code>tsc --noEmit</code> in CI.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Transpiling ≠ type-checking</div><pre>  DEV:   tsx/ts-node  → runs .ts instantly (strips types, no check)
+  BUILD: esbuild/swc  → .ts → .js in ms   (strips types, NO check)
+         tsc --noEmit → type-checks only  (the safety gate)
+  CI:    run BOTH — fast transpile for output + tsc for correctness
+  ⚠ fast tools don't type-check → a type error can still "build" fine
+</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Analogy 1 — a fast translator vs a proofreader:</b> esbuild is a lightning translator that converts TS→JS without judging correctness. <code>tsc --noEmit</code> is the proofreader who never publishes but catches every mistake. You want the translator's speed <i>and</i> the proofreader's rigor — run both.</div></div>
+<div class="analogy two"><span class="ic">🏎️</span><div><b>Analogy 2 — a race car with no brakes vs a safety inspector:</b> esbuild is the race car — blazing, but it won't stop you driving off a cliff (type errors). The type-check is the inspector who signs off the car is safe. Racing without the inspection ships broken code fast.</div></div>
+
+<div class="code"><div class="code-label">Dev runner + separate type-check</div><pre class="sh">$ npm i -D typescript tsx
+$ npx tsx watch src/index.ts     # dev: run .ts instantly, auto-reload
+
+# package.json scripts:
+#   "dev":        "tsx watch src/index.ts"
+#   "typecheck":  "tsc --noEmit"          &lt;- the real safety gate (CI)
+#   "build":      "tsc -p tsconfig.json"  (or esbuild for speed)
+$ npm run typecheck &amp;&amp; npm run build   # check THEN build</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Node can't run TypeScript directly — it needs plain JavaScript. So while coding, you use a tool like <b>tsx</b> that runs your <code>.ts</code> files instantly. To ship, you <b>convert</b> them to <code>.js</code>. Important catch: the fast conversion tools <i>don't</i> check your types — they just strip them out. So you also run the real type-checker (<code>tsc --noEmit</code>) separately, usually in CI, to make sure there are no type mistakes before shipping.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Use a fast runner (tsx) in dev and a separate <code>tsc --noEmit</code> for checking</li>
+<li>Run the type-check in CI — fast transpilers won't catch type errors</li>
+<li>Keep <code>build</code> and <code>typecheck</code> as distinct scripts</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Assume "it built with esbuild" means "types are correct" — it doesn't</li>
+<li>Ship without a type-check step somewhere in your pipeline</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> the modern fast toolchain (esbuild, swc, Bun, <code>tsx</code>) transpiles each file in <i>isolation</i> and does <b>no type-checking at all</b> — which means a genuine type error compiles and ships perfectly, and only blows up at runtime. Teams that replaced <code>tsc</code> with esbuild for speed and forgot to keep a <code>tsc --noEmit</code> gate effectively turned TypeScript back into JavaScript without realizing it. Speed for building, <code>tsc</code> for checking — you need both (topics 12, 20).</div>
+</div>
+</details>
+
+<details class="card prod-card" id="t24">
+<summary><span class="num">24</span><span class="ttl">Typed Express/Fastify — end-to-end types</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> your route handler reads <code>req.body.email</code> and <code>req.params.id</code>, but they're typed <code>any</code> — so a typo compiles fine and crashes at runtime. Wiring TypeScript through your web layer (typed params, validated bodies, typed responses) closes that gap.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p>Making the HTTP layer type-safe: typed route params/query/body, validated inputs (topic 21), and typed responses — so the compiler checks your whole request/response flow.</p></div>
+  <div class="why"><h5>Why</h5><p>The web edge is where untyped data enters. Typing + validating it there means the rest of your app works with trusted, typed values — bugs caught at compile time.</p></div>
+  <div class="how"><h5>How</h5><p>Validate the body with a schema and infer its type; type params/query; in Fastify, attach JSON schemas so routes are validated <i>and</i> typed automatically.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Types + validation across the edge</div><pre>  request -&gt;[ validate body/params (zod) ]-&gt; typed handler -&gt; typed response
+              ^ runtime check (topic 21)      ^ req.body: CreateUser (not any)
+  Express: wrap with a validation middleware; infer types from schema
+  Fastify: attach schema -&gt; auto-validates AND infers the handler types
+  result: a typo in req.body.emial is a COMPILE error, not a 500
+</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Analogy 1 — a form with validated fields:</b> instead of a blank box where anyone scribbles anything (untyped <code>any</code> body), you use a form with labeled, validated fields. The form rejects bad entries at submission (validation) and hands your code a clean, known structure (types). The edge does the vetting.</div></div>
+<div class="analogy two"><span class="ic">🛃</span><div><b>Analogy 2 — a receptionist who checks and tags visitors:</b> the receptionist (edge layer) verifies each visitor's paperwork and clips on a badge with their verified details. Inside the building (your app), everyone trusts the badge. Without it, every room re-checks IDs or lets impostors through.</div></div>
+
+<div class="code"><div class="code-label">Validated body → typed handler</div><pre class="js">import { z } from "zod";
+const Body = z.object({ email: z.string().email(), name: z.string() });
+
+app.post("/users", (req, res) =&gt; {
+  const parsed = Body.safeParse(req.body);        // validate at the edge
+  if (!parsed.success) return res.status(400).json(parsed.error);
+  const body = parsed.data;                        // typed: {email, name}
+  res.status(201).json(createUser(body));          // typed response
+});
+// Fastify: pass { schema: { body: ... } } -&gt; auto-validate + infer types</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Web requests bring in data from outside, and by default your framework treats it as "anything" (<code>any</code>) — so a typo like <code>req.body.emial</code> won't be caught. The fix: <b>check and type the data right where it arrives</b> — validate the body, type the URL params — so from then on your code works with clean, known values and the compiler catches mistakes. Frameworks like Fastify can do this automatically from a schema.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Validate and type request bodies/params/query at the route (topic 21)</li>
+<li>Prefer Fastify's schema approach for automatic validation + inferred types</li>
+<li>Type your responses too, so handlers can't return the wrong shape</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Read <code>req.body</code> as <code>any</code> and hope — that's where runtime 500s hide</li>
+<li>Cast the body with <code>as</code> instead of validating it (topic 19)</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> Express types <code>req.body</code>, <code>req.query</code>, and <code>req.params</code> as <code>any</code> (or loose strings) by default, so your beautifully-typed app has an <code>any</code>-shaped hole right at its most dangerous entry point — and <code>any</code> is contagious (topic 18). The type annotations you <i>write</i> on handlers are unchecked hopes unless a validator actually runs. Fastify's schema-first approach ties validation and types together so they can't drift; with Express you must add the validation yourself and never trust the raw request (topics 21, 11).</div>
+</div>
+</details>
+
+<details class="card prod-card" id="t25">
+<summary><span class="num">25</span><span class="ttl">Testing — Vitest/Jest &amp; mocking</span><span class="star">★ core idea</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> you refactor a service and hope you didn't break anything. Types catch shape errors, but not <i>logic</i> — a wrong calculation, a missed edge case. Tests are how you verify behavior and refactor without fear.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p>Automated tests with a runner (<b>Vitest</b> or <b>Jest</b>): <b>unit</b> (one function, deps mocked), <b>integration</b> (real components together), plus <b>mocking</b> to isolate and control dependencies.</p></div>
+  <div class="why"><h5>Why</h5><p>Types verify shapes; tests verify <i>behavior</i>. Together they let you change code confidently — the test suite is your refactor safety net.</p></div>
+  <div class="how"><h5>How</h5><p>Arrange–act–assert per test. Mock slow/external deps (DB, network) for unit tests; use real ones for a few integration tests. Vitest is fast &amp; TS-native.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">The testing pyramid</div><pre>            / E2E \            few, slow, real everything
+          / integration \      some, real components together
+        /--- unit tests ---\   many, fast, deps mocked
+  types check SHAPES; tests check BEHAVIOR — you need both
+  mock the slow/external (DB, HTTP); test YOUR logic in isolation
+</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Analogy 1 — checking each part before assembling the machine:</b> unit tests inspect each gear alone (mocked surroundings); integration tests check gears meshing; E2E runs the whole machine. You want lots of cheap part-checks and a few whole-machine runs — not only end-to-end tests that are slow and vague when they fail.</div></div>
+<div class="analogy two"><span class="ic">🎭</span><div><b>Analogy 2 — a stunt double:</b> a mock is a stand-in for a real dependency that's slow or dangerous to use for real (the database, a payment API). The stunt double does exactly what you tell it, so you can rehearse the scene (test your logic) safely and repeatably, without calling the real thing.</div></div>
+
+<div class="code"><div class="code-label">Unit test with a mock (Vitest)</div><pre class="js">import { describe, it, expect, vi } from "vitest";
+import { createUser } from "./users.js";
+
+it("rejects a duplicate email", async () =&gt; {
+  const db = { findByEmail: vi.fn().mockResolvedValue({ id: "1" }) };  // mock
+  await expect(createUser({ email: "a@b.com" }, db))    // act
+    .rejects.toThrow("email taken");                     // assert
+  expect(db.findByEmail).toHaveBeenCalledWith("a@b.com");
+});
+// fast, deterministic, no real database — tests YOUR logic</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>TypeScript checks that your data has the right <i>shape</i>, but it can't tell if your logic is <i>correct</i> — like adding when you meant to subtract. <b>Tests</b> do that: little programs that run your code and check it gives the right answers. Write lots of small, fast tests for individual pieces (using <b>mocks</b> — fake stand-ins for slow things like databases), and a few bigger ones that check pieces working together. Then you can change code and instantly know if you broke something.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Write many fast unit tests and a few integration/E2E tests (the pyramid)</li>
+<li>Mock slow/external dependencies to keep unit tests fast and deterministic</li>
+<li>Test behavior and edge cases — types already cover shapes</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Rely on types alone — they don't catch logic bugs</li>
+<li>Over-mock until tests only verify your mocks, not real behavior</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> the two failure modes are opposite. Over-mocking produces tests that pass while the real system is broken — you've tested that your <i>mocks</i> return what you told them to, not that the code works with the real database's actual behavior. Under-mocking makes unit tests slow and flaky (hitting real networks). The skill is mocking the <i>boundaries</i> (DB, HTTP) while testing real logic through them, and keeping a few integration tests that use the real thing to catch what mocks hide (topics 21, 29).</div>
+</div>
+</details>
+
+<details class="card prod-card" id="t26">
+<summary><span class="num">26</span><span class="ttl">Concurrency at scale — limits &amp; backpressure</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> you need to process 10,000 URLs. You write <code>await Promise.all(urls.map(fetch))</code> — and fire 10,000 simultaneous requests, exhausting sockets, memory, and getting rate-limited into oblivion. Controlling <i>how many</i> run at once is essential at scale.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p>Bounding parallelism: run at most <b>N</b> async operations concurrently (a concurrency limit / pool) instead of all at once, and apply backpressure so work doesn't pile up.</p></div>
+  <div class="why"><h5>Why</h5><p><code>Promise.all</code> over a huge array is unbounded concurrency — it overwhelms memory, file descriptors, and downstream services. Bounded concurrency is fast <i>and</i> stable.</p></div>
+  <div class="how"><h5>How</h5><p>Use a limiter (p-limit) or a worker-pool pattern to cap in-flight tasks. Stream/chunk large inputs rather than materializing everything at once (topic 6).</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Unbounded vs bounded parallelism</div><pre>  Promise.all(10k tasks): all at once -&gt; OOM / socket death
+
+  concurrency limit = 10:
+    [##########] 10 in flight; as one finishes, the next starts
+    steady throughput, bounded memory, no rate-limit meltdown  ok
+</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Analogy 1 — a kitchen with a fixed number of burners:</b> you have 10,000 dishes but only 10 burners (concurrency limit). You cook 10 at a time, sliding the next dish on as one finishes — steady and controlled. Trying to cook all 10,000 at once (Promise.all) means no burner, chaos, and burnt everything.</div></div>
+<div class="analogy two"><span class="ic">🅿️</span><div><b>Analogy 2 — a parking garage with N spots:</b> cars (tasks) enter only when a spot frees up. The garage never overflows onto the street (memory), and traffic flows steadily. <code>Promise.all</code> is opening the gates and letting all 10,000 cars in at once — instant gridlock.</div></div>
+
+<div class="code"><div class="code-label">Bound concurrency with a limiter</div><pre class="js">import pLimit from "p-limit";
+const limit = pLimit(10);                 // at most 10 in flight
+
+const results = await Promise.all(
+  urls.map((url) =&gt; limit(() =&gt; fetch(url)))   // queued behind the limit
+);
+// 10k urls, only 10 concurrent fetches — fast, bounded, kind to servers
+// even better for huge/streaming inputs: process in chunks (topic 6)</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>If you have 10,000 things to do and you start them <i>all at the same time</i> with <code>Promise.all</code>, you overwhelm your computer and the servers you're calling — like turning on 10,000 taps at once. Instead, do them <b>N at a time</b> (say 10): as one finishes, the next starts. You still get through all of them quickly, but without the flood. A small tool like <code>p-limit</code> does this for you.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Cap concurrency (p-limit / a pool) when fanning out many async tasks</li>
+<li>Stream or chunk huge inputs instead of building one giant array (topic 6)</li>
+<li>Tune the limit to your downstream's capacity and rate limits</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li><code>Promise.all</code> over thousands of tasks — that's unbounded concurrency</li>
+<li>Ignore rate limits — bound concurrency <i>and</i> add backoff</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> <code>Promise.all</code> has two hidden hazards at scale beyond memory — it starts <i>every</i> promise the instant you build the array (the map runs synchronously, so all 10k fetches fire before <code>all</code> even awaits), and it <b>rejects on the first failure</b> while the rest keep running invisibly in the background. For bounded, fault-tolerant fan-out you want a limiter plus <code>Promise.allSettled</code> (or per-task try/catch), not a naïve <code>Promise.all</code> over a giant array (topics 3, 8).</div>
+</div>
+</details>
+
+<details class="card prod-card" id="t27">
+<summary><span class="num">27</span><span class="ttl">Logging &amp; production error handling</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> production breaks and your only clue is <code>console.log("here")</code> scattered around — no request id, no structure, no way to search. Structured logging and a real error strategy turn "it's broken" into "here's exactly what happened to request abc123."</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p><b>Structured logging</b> (JSON logs via pino/winston) with levels and context, correlation ids per request, and a clear error taxonomy (operational vs programmer errors).</p></div>
+  <div class="why"><h5>Why</h5><p><code>console.log</code> doesn't scale — you can't search, filter, or correlate it. Structured logs + a request id let you reconstruct any incident and alert on real signals.</p></div>
+  <div class="how"><h5>How</h5><p>Use a logger with levels; attach a request id (and trace id) to every log; log errors with stack + context; distinguish expected failures (400s) from bugs (500s).</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Searchable, correlated logs</div><pre>  console.log("error!")  -&gt; unsearchable, no context, lost in noise
+
+  structured (pino):
+   {"level":"error","reqId":"abc123","userId":"u1","msg":"charge failed"}
+        | filter by reqId -&gt; the WHOLE story of one request
+        | alert on level:error rate, not on log volume
+  levels: trace &lt; debug &lt; info &lt; warn &lt; error &lt; fatal
+</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Analogy 1 — a labeled logbook vs sticky notes everywhere:</b> <code>console.log</code> is sticky notes stuck randomly — impossible to search when it matters. Structured logs are a proper logbook with dated, categorized entries you can flip to instantly. When something goes wrong, you want the logbook, not a wall of notes.</div></div>
+<div class="analogy two"><span class="ic">🧾</span><div><b>Analogy 2 — a receipt with an order number:</b> the request id is the order number printed on every related log line. When a customer complains about "order abc123," you pull every line tagged abc123 and see the whole journey — instead of guessing which of thousands of log lines belong to them.</div></div>
+
+<div class="code"><div class="code-label">Structured logs with a request id</div><pre class="js">import pino from "pino";
+const log = pino();
+
+app.use((req, _res, next) =&gt; {
+  req.log = log.child({ reqId: crypto.randomUUID() });  // id per request
+  next();
+});
+app.get("/pay", async (req, res) =&gt; {
+  try { res.json(await charge(req)); }
+  catch (err) {
+    req.log.error({ err }, "charge failed");   // searchable, with context
+    res.status(500).json({ error: "internal" });
+  }
+});
+// JSON logs -&gt; ship to a log platform; filter by reqId; alert on error rate</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>When something breaks in production, <code>console.log("here")</code> tells you almost nothing — you can't search it or tell which user it belongs to. Instead, use a real <b>logger</b> that writes tidy, labeled entries (in JSON) with a unique <b>id for each request</b>. Then, when a specific request fails, you search that one id and see its entire story. You also sort logs by importance (info, warning, error) so you can alert on real problems, not noise.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Use a structured logger (pino/winston) with levels and JSON output</li>
+<li>Attach a request id (and trace id) to every log line for correlation</li>
+<li>Distinguish operational errors (expected, handle) from bugs (fix)</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Ship <code>console.log</code> debugging — it's unsearchable and unstructured</li>
+<li>Log secrets, tokens, or full PII — redact sensitive fields (topic 29)</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> logs are a double-edged tool — the same context that makes them useful (request bodies, headers, user data) is exactly what leaks secrets and PII into your log platform, where it's now a compliance problem and a breach waiting to happen. Redact tokens, passwords, and personal data <i>at log time</i>. And distinguish <i>operational</i> errors (a bad request, a down dependency — expected, handle gracefully) from <i>programmer</i> errors (a bug — let it crash and fix it); treating a real bug as "handle and continue" hides it forever (topic 8).</div>
+</div>
+</details>
+
+<details class="card prod-card" id="t28">
+<summary><span class="num">28</span><span class="ttl">Performance &amp; profiling — event loop lag</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> your API is mysteriously slow under load, but CPU looks fine. The real culprit is often <b>event loop lag</b> — something is blocking the single thread (topic 2), so every request queues behind it. Profiling, not guessing, finds it.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p>Measuring where time and memory go: <b>event loop lag</b> (delay before the loop can run your callbacks), CPU profiles (flame graphs), and heap snapshots for leaks.</p></div>
+  <div class="why"><h5>Why</h5><p>In Node, blocking the one JS thread is the top performance killer, and it's invisible to CPU% — you must measure loop lag and profile to find the blocking or the leak.</p></div>
+  <div class="how"><h5>How</h5><p>Monitor loop lag (<code>perf_hooks</code>); take CPU profiles (<code>--prof</code>, clinic, 0x) to find hot/blocking functions; heap snapshots to find memory leaks.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Event loop lag = the hidden killer</div><pre>  healthy:  loop lag &lt; 10ms  -&gt; requests flow
+  blocked:  one sync JSON.parse(20MB) or regex takes 400ms
+            -&gt; loop lag spikes -&gt; ALL requests queue behind it
+  CPU may look "fine" while p99 explodes -&gt; measure LAG, not just CPU
+  tools: perf_hooks.monitorEventLoopDelay(), clinic doctor, 0x flame graphs
+</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Analogy 1 — a single cashier who stops to count inventory:</b> the line (requests) is fine until the one cashier pauses to count a huge shipment (a blocking sync operation). Now everyone waits, even though the cashier is "busy working." Event loop lag measures how long customers wait for the cashier to be free.</div></div>
+<div class="analogy two"><span class="ic">🩺</span><div><b>Analogy 2 — a doctor ordering tests instead of guessing:</b> profiling is running diagnostics rather than prescribing blindly. A flame graph is the X-ray showing exactly which function is the tumor eating your CPU. Guessing at performance ("maybe add a cache?") without profiling is prescribing without a diagnosis.</div></div>
+
+<div class="code"><div class="code-label">Watch the loop lag</div><pre class="js">import { monitorEventLoopDelay } from "node:perf_hooks";
+
+const h = monitorEventLoopDelay({ resolution: 20 });
+h.enable();
+setInterval(() =&gt; {
+  const p99ms = h.percentile(99) / 1e6;      // ns -&gt; ms
+  if (p99ms &gt; 50) log.warn({ p99ms }, "event loop lag high");
+  h.reset();
+}, 5000);
+// high lag = something is BLOCKING the thread -&gt; profile with clinic/0x</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Node has one main worker. If something makes that worker <i>stop and grind</i> on a big job (parsing a huge file, a slow bit of text-matching), <b>every</b> request piles up behind it — and confusingly, the CPU might look normal. The key measurement is <b>"event loop lag"</b>: how long the worker is too busy to get to the next task. When it spikes, you don't guess — you run a <b>profiler</b> that shows you exactly which function is hogging the thread, and fix that.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Monitor event loop lag in production — it catches blocking early</li>
+<li>Profile (clinic, 0x, <code>--prof</code>) to find the real hot/blocking function</li>
+<li>Take heap snapshots to hunt memory leaks (growing heap over time)</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Optimize by guessing — measure first, then fix the proven bottleneck</li>
+<li>Assume "CPU looks fine" means "no performance problem" — check loop lag</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> the most common Node performance bug is <i>accidental</i> synchronous blocking hiding in innocent-looking code — <code>JSON.parse</code>/<code>stringify</code> on a large payload, a <code>fs.readFileSync</code>, <code>bcrypt</code>'s sync API, a crypto call, or a catastrophic-backtracking regex on user input (a ReDoS). None of these <i>look</i> like heavy compute, but each freezes the whole server for the duration, spiking loop lag and p99 while CPU graphs look calm. Measure loop lag, and be suspicious of anything <code>...Sync</code> or any regex touching untrusted input (topics 2, 10, 29).</div>
+</div>
+</details>
+
+<details class="card prod-card" id="t29">
+<summary><span class="num">29</span><span class="ttl">Security — deps, input, secrets</span><span class="star">★ safety</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> your app is one <code>npm install</code> of a compromised package, one unvalidated input, or one logged token away from a breach. Node's biggest attack surfaces are dependencies, untrusted input, and secrets — and each has a well-known defense.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p>The core Node/TS security practices: vet &amp; audit <b>dependencies</b>, validate all <b>input</b> (topic 21), protect <b>secrets</b>, and use safe defaults (parameterized queries, helmet, least privilege).</p></div>
+  <div class="why"><h5>Why</h5><p>Most Node breaches come from these three: a malicious/vulnerable dependency, injection via unvalidated input, or a leaked secret. They're preventable with discipline.</p></div>
+  <div class="how"><h5>How</h5><p><code>npm audit</code> + lockfile + minimal deps; validate/escape input; keep secrets in env/secret stores and out of logs; use parameterized queries and security middleware.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">Three attack surfaces, three defenses</div><pre>  DEPENDENCIES -&gt; audit, pin (lockfile), minimize, review postinstall
+     (npm install runs arbitrary code with YOUR privileges)
+  INPUT        -&gt; validate everything (zod), parameterize SQL, escape output
+     (injection, ReDoS, prototype pollution)
+  SECRETS      -&gt; env/secret store, never in git, never in logs, rotate
+     one leaked token = full compromise
+</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Analogy 1 — locking doors, windows, and the safe:</b> security isn't one lock. Dependencies are the front door (who are you letting in?), input validation is the window screens (what's crawling in?), secrets are the safe (are the keys hidden?). A mansion with a great front door but an open safe and no window screens still gets robbed.</div></div>
+<div class="analogy two"><span class="ic">📦</span><div><b>Analogy 2 — accepting packages from strangers:</b> every <code>npm install</code> is accepting a box that runs code in your house. You wouldn't let an unvetted stranger's box execute freely — you'd check the sender (audit), limit what it can touch (least privilege), and be wary of "just install this" (supply-chain attacks).</div></div>
+
+<div class="code"><div class="code-label">Safe defaults</div><pre class="sh">$ npm audit                      # known-vulnerable deps
+$ npm ci                         # exact, pinned install (topic 5)
+
+# in code:
+#  - validate ALL input with zod at the boundary (topic 21)
+#  - PARAMETERIZED queries, never string-concatenated SQL:
+#      db.query("select * from users where id = $1", [id])   # safe
+#      db.query(`... id = ${id}`)                            # INJECTION
+#  - secrets from env/secret store, redact them in logs (topic 27)
+#  - app.use(helmet())            # safe HTTP headers</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>Three big ways a Node app gets hacked, and how to shut each down: (1) <b>Dependencies</b> — every library you install runs code on your computer, so use trusted ones, keep them pinned, and scan them (<code>npm audit</code>). (2) <b>Input</b> — never trust data from users; check it and use safe database queries so attackers can't sneak in commands. (3) <b>Secrets</b> — keep passwords and keys out of your code and logs, in a safe place. Lock all three doors, not just one.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Audit and pin dependencies; keep the tree minimal; review what you add</li>
+<li>Validate all input (topic 21) and use parameterized queries — never string-concat SQL</li>
+<li>Keep secrets in env/secret stores, redact them in logs, and rotate them</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Trust user input or third-party responses without validation</li>
+<li>Commit secrets or log tokens/PII — one leak can compromise everything</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> the scariest Node attack surface is the one you didn't write — the <b>dependency supply chain</b>. <code>npm install</code> executes install scripts and pulls a deep tree of transitive packages, any of which could be hijacked (it has happened to hugely popular packages). A typo-squatted or compromised dependency runs with your full privileges — reading env vars, exfiltrating secrets, mining crypto. Minimize dependencies, pin with a committed lockfile, audit regularly, and treat every <code>npm install</code> as running a stranger's code, because it is (topics 5, 21).</div>
+</div>
+</details>
+
+<details class="card prod-card" id="t30">
+<summary><span class="num">30</span><span class="ttl">Capstone — a typed REST API, end to end</span><span class="star">★ capstone</span><span class="chev">▶</span></summary>
+<div class="body">
+<p class="scenario"><b>Scenario:</b> assemble everything into one real service — a typed REST API that validates input, handles errors, logs with correlation ids, tests its logic, and ships safely. This is the whole playbook working together.</p>
+
+<div class="wwh">
+  <div class="what"><h5>What</h5><p>A production Node + TS service wiring together the event-loop-friendly runtime, ESM + strict TS, validated typed routes, structured logging, tests, and safe shipping — the concepts from all 29 topics.</p></div>
+  <div class="why"><h5>Why</h5><p>Any one piece is easy alone. Production is making them <i>coexist</i>: type-safe end to end, validated at the edge, observable, tested, and secure.</p></div>
+  <div class="how"><h5>How</h5><p>Strict TS + ESM → validate input (zod) at typed routes → keep the loop free (offload CPU) → structured logs + graceful shutdown → tests + <code>tsc</code> gate → audited deps.</p></div>
+</div>
+
+<div class="ascii"><div class="lbl">The whole service, assembled</div><pre>  request -&gt; [ pino reqId (27) ] -&gt; [ zod validate (21) ] -&gt; typed handler
+                                                              |
+     strict TS (20) + ESM (4)   async/await, no blocking (2,3)
+     CPU work -&gt; worker (10)     |          |
+                                 v          v
+                          service logic   DB (parameterized, 29)
+                                 |
+     errors -&gt; central handler (8) -&gt; typed response
+  ship: tsc --noEmit gate (23) + vitest (25) + npm audit (29) + SIGTERM (9)
+</pre></div>
+
+<div class="analogy"><span class="ic">🧠</span><div><b>Analogy 1 — a well-run restaurant:</b> the runtime is the kitchen that never blocks (chefs delegate slow tasks), types are the recipes that must line up, validation is the receiving dock inspecting deliveries, logging is the order tickets, tests are the health inspection, and shipping is opening safely each night. One great dish is easy; running the whole restaurant reliably is the skill.</div></div>
+<div class="analogy two"><span class="ic">🏗️</span><div><b>Analogy 2 — a finished building vs a pile of materials:</b> you learned the runtime (bricks), the type system (the parts that must fit), and the tooling (the tools) separately. The capstone is the standing, inspected, occupied building — every system wired and up to code. That integration <i>is</i> the engineering.</div></div>
+
+<div class="code"><div class="code-label">Everything, wired together</div><pre class="js">// strict TS + ESM; validate at the edge; log with reqId; handle errors
+const CreateUser = z.object({ email: z.string().email(), name: z.string() });
+
+app.use((req, _res, next) =&gt; { req.log = log.child({ reqId: uuid() }); next(); });
+
+app.post("/users", async (req, res, next) =&gt; {
+  const parsed = CreateUser.safeParse(req.body);        // validate (21)
+  if (!parsed.success) return res.status(400).json(parsed.error);
+  try {
+    const user = await createUser(parsed.data);         // typed logic (13,16)
+    res.status(201).json(toSafeUser(user));             // strip secrets (17,29)
+  } catch (err) { next(err); }                          // central errors (8)
+});
+app.use((err, req, res, _next) =&gt; {                      // one error handler
+  req.log.error({ err }); res.status(500).json({ error: "internal" });
+});
+process.on("SIGTERM", () =&gt; server.close(() =&gt; process.exit(0)));  // graceful (9)
+// ship only if: tsc --noEmit passes (23) + tests pass (25) + npm audit clean (29)</pre></div>
+
+<div class="simple"><span class="ic">🧒</span><div><span class="tag">In plain words</span>This is <b>everything put together</b>: a web service that checks incoming data at the door, keeps its types honest, never freezes on heavy jobs, records what happens with searchable logs, is covered by tests, and only ships after the type-checker and tests pass and its libraries are scanned. Each part was simple on its own — the real skill is making them all work together into something that stays correct, fast, and safe in the real world.</div></div>
+
+<div class="dodont">
+<div class="do"><h4>✅ Do</h4><ul>
+<li>Start strict (TS <code>strict</code>, ESM) and validate at every boundary from day one</li>
+<li>Keep the loop free, log with correlation ids, and gate shipping on <code>tsc</code> + tests</li>
+<li>Add pieces as real needs appear — not every service needs workers or CQRS</li>
+</ul></div>
+<div class="dont"><h4>❌ Don't</h4><ul>
+<li>Bolt on validation, logging, and tests "later" — later is after the incident</li>
+<li>Trust types at runtime, block the event loop, or ship without a type-check gate</li>
+</ul></div>
+</div>
+<div class="gotcha"><b>Gotcha:</b> the hardest part of a production Node + TS service isn't any single piece — it's remembering that <i>types stop at the runtime boundary</i>. Your app can be beautifully typed internally and still be one unvalidated request, one blocking sync call, or one leaked secret away from an incident, because the compiler's guarantees evaporate exactly where the real world enters. Validate at every edge, keep the one thread free, and gate every ship on <code>tsc</code> + tests + audit. That discipline — not clever types — is what "production-grade" means. 🚀</div>
+</div>
+</details>
+
+<div class="part prod">Test yourself · <span>Round-based quiz</span></div>
+
+<div class="quiz" id="quiz">
+  <div class="qhead">
+    <p class="qintro">Answer 5 per round. Your progress and score are <b>saved in this browser</b> — come back anytime and continue where you left off.</p>
+    <span class="qmeta">Score: <b id="qscore">0</b> / <span id="qans">0</span> answered · <span id="qtotal">0</span> total</span>
+  </div>
+  <div class="progress"><i id="qbar"></i></div>
+  <div id="qwrap"></div>
+  <div class="btns">
+    <button class="check" id="qcheck" onclick="checkRound()">Check answers</button>
+    <button class="next" id="qnext" onclick="nextRound()" style="display:none">Next round →</button>
+    <span class="roundscore" id="qround"></span>
+    <button class="reset" onclick="resetQuiz()">Reset quiz</button>
+  </div>
+  <div class="done" id="qdone">
+    <h3 id="qdonetitle"></h3>
+    <p id="qdonebody"></p>
+  </div>
+</div>
+
+<footer>
+  <p>Node.js &amp; TypeScript Pro Playbook · 30 topics · runtime to typed production API · built for Balasaheb</p>
+  <p style="margin-top:10px"><a href="https://baluraut.github.io/field-library/">↩ Back to the Field Library</a></p>
+</footer>
+
+</main>
+</div>
+
+<script>
+/* ---------- font size / expand / TOC ---------- */
+let lvl = 0;
+function fz(d){ lvl = d===0?0:Math.max(-2,Math.min(3,lvl+d)); document.documentElement.style.fontSize=(16+lvl*1.5)+"px"; }
+function toggleAll(open){ document.querySelectorAll("details.card").forEach(d=>d.open=open); }
+function openTarget(h){ if(!h)return; const el=document.querySelector(h.startsWith("#")?h:"#"+h); if(el&&el.tagName==="DETAILS")el.open=true; }
+document.querySelectorAll(".toc a").forEach(a=>a.addEventListener("click",()=>openTarget(a.getAttribute("href"))));
+openTarget(location.hash);
+
+/* ---------- highlighters ---------- */
+const ESC = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function jsLine(line){
+  const c = line.indexOf("//");
+  let code = line, tail = "";
+  if(c !== -1){ tail = '<span class="com">'+ESC(line.slice(c))+"</span>"; code = line.slice(0,c); }
+  const re = /(`(?:[^`\\]|\\.)*`|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\b(?:const|let|var|function|return|if|else|for|while|do|switch|case|break|continue|new|class|extends|implements|interface|type|enum|namespace|declare|import|export|from|default|async|await|try|catch|finally|throw|typeof|instanceof|keyof|in|of|as|void|delete|yield|this|super|null|undefined|true|false|public|private|protected|readonly|static|abstract|is|infer)\b)|(\b(?:string|number|boolean|any|unknown|never|object|symbol|bigint)\b)|(\b\d[\d_.]*\b)/g;
+  let out="", last=0, m;
+  while((m=re.exec(code))){
+    out += ESC(code.slice(last,m.index));
+    const cls = m[1]?"s":m[2]?"k":m[3]?"ty":"n";
+    out += '<span class="'+cls+'">'+ESC(m[0])+"</span>";
+    last = m.index+m[0].length;
+  }
+  out += ESC(code.slice(last));
+  out = out.replace(/(<span class="k">(?:function|class|interface|type|enum|namespace)<\/span>\s+)([A-Za-z_$][\w$]*)/, '$1<span class="fn">$2</span>');
+  return out + tail;
+}
+function hlJs(src){ return src.split("\n").map(jsLine).join("\n"); }
+function hlJson(src){
+  const re = /(\/\/.*$)|("(?:[^"\\]|\\.)*"\s*:)|("(?:[^"\\]|\\.)*")|(\b(?:true|false|null)\b)|(-?\b\d[\d.]*\b)/gm;
+  let out="", last=0, m;
+  while((m=re.exec(src))){
+    out += ESC(src.slice(last,m.index));
+    const cls = m[1]?"com":m[2]?"key":m[3]?"s":m[4]?"k":"n";
+    out += '<span class="'+cls+'">'+ESC(m[0])+"</span>";
+    last = m.index+m[0].length;
+  }
+  return out + ESC(src.slice(last));
+}
+function shLine(line){
+  let m = line.match(/^(\s*\$\s+)(\S+)([\s\S]*)$/);
+  if(m){ return '<span class="prompt">'+ESC(m[1])+'</span><span class="cmd">'+ESC(m[2])+"</span>"+ESC(m[3]).replace(/(#.*$)/,'<span class="com">$&amp;</span>'); }
+  m = line.match(/^(\s*)(#.*)$/);
+  if(m) return ESC(m[1])+'<span class="com">'+ESC(m[2])+"</span>";
+  return ESC(line);
+}
+function hlSh(src){ return src.split("\n").map(shLine).join("\n"); }
+document.querySelectorAll("pre.js").forEach(p=>p.innerHTML=hlJs(p.textContent));
+document.querySelectorAll("pre.json").forEach(p=>p.innerHTML=hlJson(p.textContent));
+document.querySelectorAll("pre.sh").forEach(p=>p.innerHTML=hlSh(p.textContent));
+
+/* ---------- round-based, browser-saved quiz ---------- */
+const QS = [
+ {t:"Runtime",q:"Node.js is best described as…",o:["A JavaScript framework","JavaScript on the server via V8 + libuv — one JS thread, async I/O","A new language","A browser"],a:1,w:"One JS thread runs your code; libuv handles I/O in the background. Great for I/O, bad for CPU on the main thread (topics 1, 10)."},
+ {t:"Runtime",q:"In the event loop, which runs first after synchronous code?",o:["Timers (setTimeout)","Microtasks (promises) — they drain before the next macrotask","I/O callbacks","setImmediate"],a:1,w:"Sync → drain all microtasks (promises) → one macrotask (timer/I/O) → repeat. A promise loop can starve timers (topic 2)."},
+ {t:"Runtime",q:"The modern, readable way to handle async in Node is…",o:["Nested callbacks","async/await with try/catch","Only .then chains","Synchronous blocking"],a:1,w:"async/await flattens callback hell and uses normal try/catch. Use Promise.all for independent work; beware floating promises (topic 3)."},
+ {t:"Runtime",q:"A file is treated as an ES Module when…",o:["It has any import","The package has 'type':'module' or the file is .mjs","It's over 100 lines","Always"],a:1,w:"CJS uses require/module.exports; ESM uses import/export. Mismatches cause 'Cannot use import' errors; interop is asymmetric (topic 4)."},
+ {t:"Runtime",q:"What makes an npm install reproducible across machines?",o:["package.json alone","A committed lockfile + npm ci (installs exact versions)","Using ^ ranges","Deleting node_modules"],a:1,w:"package.json has ranges (intent); the lockfile pins reality. 'Works on my machine' is usually a lockfile problem (topic 5)."},
+ {t:"Runtime",q:"To process a 4GB file without running out of memory, use…",o:["readFile","Streams — process data in chunks with backpressure","A bigger server","JSON.parse"],a:1,w:"Streams keep memory ~constant and apply backpressure. Use pipeline() for correct error handling + backpressure (topic 6)."},
+ {t:"Runtime",q:"An unhandled 'error' event on an EventEmitter…",o:["Is ignored","THROWS and can crash the process — always attach an error listener","Retries automatically","Logs a warning only"],a:1,w:"The error event is special. Forgotten listeners also cause leaks (MaxListenersExceededWarning) (topic 7)."},
+ {t:"Runtime",q:"After an uncaughtException, the safest action is to…",o:["Keep serving requests","Log, drain in-flight work, and exit — let a supervisor restart a fresh process","Ignore it","Retry the request"],a:1,w:"Process state is undefined after an uncaught error; continuing can corrupt data. Catch errors close to the source (topic 8)."},
+ {t:"Runtime",q:"Config and secrets should come from…",o:["Hardcoded constants","Environment variables, validated at startup (fail fast)","A committed .env in git","The database only"],a:1,w:"12-factor: same build, different env. process.env values are always strings — parse/coerce once into a typed config (topic 9)."},
+ {t:"Runtime",q:"CPU-heavy work (hashing, image resize) on the main thread…",o:["Runs in parallel","Blocks the single event loop, freezing ALL requests until it finishes","Is automatically offloaded","Speeds up I/O"],a:1,w:"Offload to worker threads/pools. But first check for ACCIDENTAL blocking (sync crypto, JSON.parse of huge data) (topics 10, 28)."},
+ {t:"Runtime",q:"On Express 4, an async error in a route handler…",o:["Reaches the error middleware automatically","Becomes an unhandled rejection unless you try/catch and call next(err)","Is logged and ignored","Crashes only in dev"],a:1,w:"Wrap async handlers; Fastify and Express 5 handle async throws natively. Middleware order matters too (topic 11)."},
+ {t:"TypeScript",q:"At runtime, TypeScript types are…",o:["Fully enforced","ERASED — they exist only at compile time and don't validate real input","Checked on every call","Stored in metadata"],a:1,w:"Types catch bugs at author-time then vanish. Untrusted input still needs runtime validation (topics 12, 21)."},
+ {t:"TypeScript",q:"TypeScript decides type compatibility by…",o:["Declared names (nominal)","Shape (structural) — if it has the right members, it fits","File location","Inheritance only"],a:1,w:"Structural typing + inference means you annotate boundaries, not every local. Watch excess-property checks on literals (topic 13)."},
+ {t:"TypeScript",q:"You need to express 'A OR B'. Use…",o:["interface","type (a union: A | B)","enum","class"],a:1,w:"interface is for extendable object shapes; type also expresses unions, tuples, and computed types. Interfaces can merge (topic 14)."},
+ {t:"TypeScript",q:"A discriminated union with an exhaustive switch gives you…",o:["Faster code","A compile error if you forget to handle a variant (via a never default)","Smaller output","Runtime validation"],a:1,w:"Tag each variant (kind), switch, and assign to never in default. Add a variant → every non-exhaustive switch lights up (topic 15)."},
+ {t:"TypeScript",q:"Generics let a function…",o:["Run faster","Work over many types while PRESERVING the specific one (no any)","Skip type-checking","Only accept objects"],a:1,w:"first(arr) keeps the element type. Add constraints with 'extends'. Don't over-genericize (topic 16)."},
+ {t:"TypeScript",q:"Omit removes a field from…",o:["The runtime object","The TYPE only — the runtime object still has it","The database","The response automatically"],a:1,w:"Utility types shape compile-time contracts. You must still strip secrets in code, or they serialize into responses (topics 17, 29)."},
+ {t:"TypeScript",q:"For untyped external data, prefer…",o:["any","unknown — it forces you to narrow before use","never","object"],a:1,w:"any disables checking AND is contagious (spreads through call chains). unknown keeps safety by requiring a check (topic 18)."},
+ {t:"TypeScript",q:"The difference between a type guard and 'as T' is…",o:["Nothing","A guard VERIFIES at runtime and narrows; 'as' just claims a type with no check","Speed","Guards are deprecated"],a:1,w:"as T generates zero runtime code — a lie if you're wrong. Validate untrusted data; don't assert it (topics 19, 21)."},
+ {t:"TypeScript",q:"The single most important tsconfig setting is…",o:["target","'strict': true — especially strictNullChecks","outDir","sourceMap"],a:1,w:"Without strict, TS ignores null/undefined bugs — most of its value. Turn it on from day one; retrofitting is brutal (topic 20)."},
+ {t:"TypeScript",q:"To trust request bodies at runtime, you must…",o:["Annotate the type","Validate with a schema (zod) at the boundary and infer the type from it","Use interface","Cast with as"],a:1,w:"Types are erased; a type annotation doesn't check real data. One schema gives runtime check + static type in sync (topics 21, 12)."},
+ {t:"TypeScript",q:"A .d.ts (declaration) file contains…",o:["Runtime code","Types only, no implementation — describing JS so TS can check it","Tests","Config"],a:1,w:"Install @types/pkg or write your own; augment library types via declaration merging. @types versions can mismatch the lib (topic 22)."},
+ {t:"Shipping",q:"Fast transpilers (esbuild, swc, tsx)…",o:["Type-check as they build","Do NOT type-check — a type error still 'builds'; run tsc --noEmit separately","Are always wrong","Replace tests"],a:1,w:"They transpile per-file in isolation with no checking. Keep a tsc --noEmit gate in CI or you've lost TypeScript's value (topic 23)."},
+ {t:"Shipping",q:"By default, Express types req.body / req.query / req.params as…",o:["Fully typed","any (or loose strings) — an any-shaped hole at your most dangerous entry point","never","Validated"],a:1,w:"Validate and type the edge (zod / Fastify schemas). Written type annotations are hopes unless a validator runs (topics 24, 21)."},
+ {t:"Shipping",q:"Types verify shapes; tests verify…",o:["Nothing new","BEHAVIOR (logic, edge cases) — you need both","Performance only","Types again"],a:1,w:"Write many fast unit tests (mock boundaries) + a few integration tests. Over-mocking tests your mocks, not reality (topic 25)."},
+ {t:"Shipping",q:"await Promise.all(urls.map(fetch)) over 10k urls…",o:["Is optimal","Fires ALL at once (unbounded concurrency) → OOM/socket death; use a limiter","Runs them one at a time","Retries failures"],a:1,w:"Bound concurrency with p-limit; use allSettled for fault tolerance (all rejects on first failure) (topics 26, 6)."},
+ {t:"Shipping",q:"Production logging should be…",o:["console.log everywhere","Structured (JSON) with levels + a request id per request for correlation","Disabled","Only errors"],a:1,w:"Filter by reqId to see one request's whole story. Redact secrets/PII; separate operational errors from bugs (topics 27, 8)."},
+ {t:"Shipping",q:"A slow Node server with 'normal' CPU is often caused by…",o:["Too little RAM","Event loop lag — something is BLOCKING the single thread","Too many types","A fast disk"],a:1,w:"Suspect accidental sync blocking (JSON.parse of huge data, sync crypto, ReDoS). Measure loop lag; profile, don't guess (topics 28, 10)."},
+ {t:"Shipping",q:"The scariest Node security surface is…",o:["Slow queries","The dependency supply chain — npm install runs a stranger's code with your privileges","CSS","Comments"],a:1,w:"Minimize deps, pin with a lockfile, audit. Also validate all input and parameterize SQL; keep secrets out of git and logs (topic 29)."},
+ {t:"Shipping",q:"The core lesson of a production Node + TS service is…",o:["Use more types","Types stop at the runtime boundary — validate every edge, keep the loop free, gate ships on tsc + tests","Avoid TypeScript","Never test"],a:1,w:"Beautifully typed code is still one unvalidated request or blocking call from an incident. Discipline > clever types (topic 30)."},
+];
+document.getElementById("qtotal").textContent = QS.length;
+const STORE_KEY = "nodets_quiz_v1";
+let answers = {};
+try { answers = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch(e){ answers = {}; }
+function saveAnswers(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(answers)); } catch(e){} }
+function qScore(){ let s=0; for(const id in answers){ if(answers[id]===QS[id].a) s++; } return s; }
+function nextUnanswered(){ const ids=[]; for(let i=0;i<QS.length;i++){ if(!(i in answers)) ids.push(i); if(ids.length===5) break; } return ids; }
+let currentRound = [];
+function updateMeta(){ const ans=Object.keys(answers).length; document.getElementById("qscore").textContent=qScore(); document.getElementById("qans").textContent=ans; document.getElementById("qbar").style.width=(100*ans/QS.length)+"%"; }
+function renderRound(){
+  const wrap=document.getElementById("qwrap"); currentRound=nextUnanswered(); document.getElementById("qround").textContent="";
+  if(currentRound.length===0){
+    wrap.innerHTML=""; document.getElementById("qcheck").style.display="none"; document.getElementById("qnext").style.display="none";
+    const d=document.getElementById("qdone"); d.style.display="block";
+    document.getElementById("qdonetitle").textContent="🎉 All "+QS.length+" done!";
+    document.getElementById("qdonebody").textContent="Final score: "+qScore()+" / "+QS.length+(qScore()===QS.length?" — flawless! Go ship something typed. 🚀":" — review the misses, then Reset to run it again.");
+    updateMeta(); return;
+  }
+  document.getElementById("qdone").style.display="none"; document.getElementById("qcheck").style.display=""; document.getElementById("qnext").style.display="none";
+  wrap.innerHTML=currentRound.map(id=>{ const x=QS[id];
+    return "<div class='q' data-id='"+id+"'><p class='qt'>"+(x.t?"<span class='tag'>"+ESC(x.t)+"</span>":"")+ESC(x.q)+"</p>"+
+      x.o.map((o,j)=>"<label><input type='radio' name='q"+id+"' value='"+j+"'> "+ESC(o)+"</label>").join("")+
+      "<p class='why'>"+ESC(x.w)+"</p></div>"; }).join("");
+  updateMeta();
+}
+function checkRound(){
+  let all=true; currentRound.forEach(id=>{ if(!document.querySelector(".q[data-id='"+id+"'] input:checked")) all=false; });
+  if(!all){ document.getElementById("qround").textContent="Answer all 5 first."; return; }
+  let correct=0;
+  currentRound.forEach(id=>{ const div=document.querySelector(".q[data-id='"+id+"']"); const sel=div.querySelector("input:checked"); const chosen=+sel.value; answers[id]=chosen;
+    const labels=div.querySelectorAll("label"); labels[QS[id].a].classList.add("right"); if(chosen!==QS[id].a) sel.closest("label").classList.add("wrong"); else correct++; div.classList.add("revealed"); });
+  saveAnswers(); updateMeta();
+  document.getElementById("qcheck").style.display="none"; document.getElementById("qnext").style.display="";
+  document.getElementById("qround").textContent="Round: "+correct+" / "+currentRound.length;
+}
+function nextRound(){ renderRound(); document.getElementById("quiz").scrollIntoView({behavior:"smooth",block:"start"}); }
+function resetQuiz(){ answers={}; saveAnswers(); renderRound(); }
+renderRound();
+</script>
+</body>
+</html>
